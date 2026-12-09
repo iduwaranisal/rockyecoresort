@@ -1,116 +1,167 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import { site, whatsappLink } from '@/config/site';
+import WhatsAppIcon from './WhatsAppIcon';
 
 export default function Header() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const isBooking = pathname === '/booking';
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
 
+  // The bar stays fully transparent over the hero and turns solid once the hero has scrolled behind it.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const onScroll = () => {
+      const hero = document.querySelector('main > section');
+      const past = hero ? hero.getBoundingClientRect().bottom <= 96 : window.scrollY > 40;
+      setScrolled(past);
+    };
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [pathname]);
 
-  const navItems = [
-    { href: isBooking ? '/#story' : '#story', label: 'The Sanctuary' },
-    { href: isBooking ? '/#highlights' : '#highlights', label: 'Experience' },
-    { href: isBooking ? '/#rooms' : '#rooms', label: 'Suites & Rates' },
-    { href: isBooking ? '/#gallery' : '#gallery', label: 'Gallery' },
-    { href: isBooking ? '/#location' : '#location', label: 'Map & FAQ' },
-  ];
+  // close the mobile menu when navigating, and lock page scroll while it is open
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const light = scrolled || open; // light bar with dark text
+  const text = light ? 'text-forest-deep' : 'text-white text-shadow-nav';
 
   return (
     <header
-      id="top"
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        scrolled || isBooking || menuOpen
-          ? 'bg-abyss/90 backdrop-blur-lg py-3 border-b border-white/10 shadow-xl'
-          : 'bg-transparent py-4 sm:py-5'
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color] duration-500 ${
+        open
+          ? 'bg-paper'
+          : scrolled
+            ? 'bg-paper/95 shadow-[0_12px_40px_-28px_rgba(18,52,42,0.8)] backdrop-blur-xl'
+            : 'bg-transparent'
       }`}
     >
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <img
-            src="/images/logo.jpg"
-            alt="Rocky Life Eco Resort Logo"
-            className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full object-cover border-2 border-brand-gold/50 shadow-md"
-          />
-          <span className="flex flex-col leading-tight min-w-0">
-            <span className="font-serif text-lg sm:text-xl font-bold tracking-wider text-[#f5f3ee] truncate">
-              ROCKY LIFE
-            </span>
-            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-brand-gold truncate">
-              Eco Resort • Elpitiya
-            </span>
+      <div className="container-page flex h-[4.5rem] items-center justify-between gap-6 md:h-20">
+        <Link href="/" className={`group flex items-center gap-3.5 ${text}`} aria-label={`${site.name}, home`}>
+          <span
+            className={`relative block h-12 w-12 shrink-0 overflow-hidden rounded-[0.9rem] shadow-md transition-all duration-500 group-hover:scale-105 md:h-[3.25rem] md:w-[3.25rem] ${
+              light ? 'ring-1 ring-forest/25' : 'ring-1 ring-white/45'
+            }`}
+          >
+            <Image src="/brand/logo-badge.jpg" alt="" fill sizes="52px" className="object-cover" priority />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-serif text-[1.35rem] font-bold uppercase tracking-[0.14em] sm:text-2xl">{site.shortName}</span>
+            <span className="mt-1.5 text-[0.62rem] font-bold uppercase tracking-[0.42em] opacity-90">{site.descriptor}</span>
           </span>
         </Link>
 
-        <ul className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#f5f3ee]/75">
-          {navItems.map((item) => (
-            <li key={item.label}>
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+          {site.nav.map((item) => {
+            const active = pathname === item.href;
+            return (
               <Link
+                key={item.href}
                 href={item.href}
-                className="relative py-1 transition-colors hover:text-white after:absolute after:bottom-0 after:left-0 after:h-[1.5px] after:w-0 after:bg-brand-gold after:transition-all hover:after:w-full"
+                aria-current={active ? 'page' : undefined}
+                className={`relative rounded-full px-4 py-2 text-[0.92rem] font-semibold tracking-wide transition-colors ${text} ${
+                  light ? 'hover:bg-forest/8' : 'hover:bg-white/12'
+                }`}
               >
                 {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    className={`absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full ${light ? 'bg-forest' : 'bg-lantern'}`}
+                  />
+                )}
               </Link>
-            </li>
-          ))}
-        </ul>
+            );
+          })}
+        </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {isBooking ? (
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center rounded-full border border-white/25 bg-white/5 px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-brand-gold hover:text-brand-gold"
-            >
-              &larr; Resort
-            </Link>
-          ) : (
-            <Link
-              href="/booking"
-              className="btn-shimmer inline-flex items-center justify-center rounded-full bg-gradient-to-br from-brand-gold to-[#d4b05c] px-4 py-2 sm:px-6 sm:py-2.5 text-xs sm:text-sm font-bold text-abyss shadow-lg shadow-brand-gold/20 transition-all hover:-translate-y-0.5"
-            >
-              Book Stay
-            </Link>
-          )}
-
+        <div className="flex items-center gap-3">
+          <a
+            href={whatsappLink(`Hello ${site.name}, I would like to ask about a stay.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`btn hidden sm:inline-flex ${light ? 'btn-whatsapp' : 'btn-light'}`}
+          >
+            <WhatsAppIcon className="h-4 w-4" />
+            Enquire
+          </a>
           <button
             type="button"
-            aria-label="Toggle Navigation"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-brand-gold hover:text-brand-gold cursor-pointer"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className={`grid h-11 w-11 place-items-center rounded-full border-2 transition-colors lg:hidden ${
+              light ? 'border-forest/30 text-forest-deep' : 'border-white/55 text-white'
+            }`}
           >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Drawer */}
-      {menuOpen && (
-        <div className="lg:hidden border-t border-white/10 bg-abyss/98 backdrop-blur-xl px-4 py-4 shadow-2xl">
-          <ul className="flex flex-col gap-1">
-            {navItems.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-xl px-4 py-3 text-base font-medium text-[#f5f3ee]/85 transition-colors hover:bg-white/5 hover:text-brand-gold"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'calc(100svh - 4.5rem)' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden lg:hidden"
+          >
+            <nav aria-label="Mobile" className="container-page flex h-full flex-col justify-between pb-10 pt-6">
+              <ul className="flex flex-col">
+                {[{ label: 'Home', href: '/' }, ...site.nav].map((item, i) => (
+                  <motion.li
+                    key={item.href}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.08 + i * 0.05, duration: 0.5 }}
+                    className="border-b border-forest/10"
+                  >
+                    <Link
+                      href={item.href}
+                      aria-current={pathname === item.href ? 'page' : undefined}
+                      className="flex items-center justify-between py-4 font-serif text-3xl font-semibold text-forest-deep"
+                    >
+                      {item.label}
+                    </Link>
+                  </motion.li>
+                ))}
+              </ul>
+              <a
+                href={whatsappLink(`Hello ${site.name}, I would like to ask about a stay.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp w-full"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                Enquire on WhatsApp
+              </a>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

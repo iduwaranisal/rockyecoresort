@@ -1,62 +1,91 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { RESORT_INFO } from '@/data/resortData';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import { directionsUrl, fullAddress, site, telLink, whatsappLink } from '@/config/site';
+import Reveal from './Reveal';
+import WhatsAppIcon from './WhatsAppIcon';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-[#071319] pt-14 pb-8 sm:pt-16">
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] mb-12">
-          <div>
-            <Link href="/" className="inline-flex items-center gap-3 mb-4">
-              <img
-                src="/images/logo.jpg"
-                alt="Rocky Life Eco Resort Logo"
-                className="h-11 w-11 rounded-full object-cover border-2 border-brand-gold/50"
-              />
-              <span className="flex flex-col leading-tight">
-                <span className="font-serif text-xl font-bold tracking-wider text-white">ROCKY LIFE</span>
-                <span className="text-[11px] uppercase tracking-[0.2em] text-brand-gold">Eco Resort</span>
-              </span>
-            </Link>
-            <p className="max-w-xs text-sm leading-relaxed text-[#f5f3ee]/70">
-              {RESORT_INFO.tagline}. {RESORT_INFO.address}.
-            </p>
-          </div>
+    <footer className="relative overflow-hidden bg-forest-deep text-cream">
+      <div className="container-page grid gap-12 py-16 md:grid-cols-12 md:py-20">
+        <Reveal className="md:col-span-5">
+          <Image
+            src="/brand/logo-full.jpg"
+            alt={site.name}
+            width={760}
+            height={760}
+            sizes="176px"
+            className="h-auto w-44 rounded-[1.5rem] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] ring-1 ring-cream/25"
+          />
+          <p className="mt-6 max-w-sm font-serif text-2xl leading-snug text-cream/90">{site.tagline}.</p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/65">
+            A small eco-resort among granite boulders, caves and forest in the hills above Elpitiya.
+          </p>
+        </Reveal>
 
-          <div>
-            <h4 className="font-serif text-xl font-semibold text-brand-gold mb-4">Explore</h4>
-            <ul className="flex flex-col gap-2.5 text-sm text-[#f5f3ee]/70">
-              <li><Link href="/#story" className="hover:text-brand-gold transition-colors">The Sanctuary</Link></li>
-              <li><Link href="/#rooms" className="hover:text-brand-gold transition-colors">Suites &amp; Official Rates</Link></li>
-              <li><Link href="/#gallery" className="hover:text-brand-gold transition-colors">Photo Gallery</Link></li>
-              <li><Link href="/booking" className="hover:text-brand-gold transition-colors">Check-in &amp; Check-out</Link></li>
-            </ul>
-          </div>
+        <Reveal as="section" delay={0.1} className="md:col-span-3"><nav aria-label="Footer">
+          <h2 className="font-sans text-xs font-bold uppercase tracking-[0.24em] text-lantern">Explore</h2>
+          <ul className="mt-5 space-y-3 text-sm">
+            {[{ label: 'Home', href: '/' }, ...site.nav].map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="text-cream/80 transition-colors hover:text-lantern">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav></Reveal>
 
-          <div>
-            <h4 className="font-serif text-xl font-semibold text-brand-gold mb-4">Guest Info</h4>
-            <ul className="flex flex-col gap-2.5 text-sm text-[#f5f3ee]/70">
-              <li><Link href="/#location" className="hover:text-brand-gold transition-colors">Google Map &amp; Directions</Link></li>
-              <li><Link href="/#faq" className="hover:text-brand-gold transition-colors">Frequently Asked Questions</Link></li>
-              <li>Check-in: {RESORT_INFO.checkInWindow}</li>
-              <li>Check-out: {RESORT_INFO.checkOutWindow}</li>
-            </ul>
-          </div>
+        <Reveal delay={0.2} className="md:col-span-4">
+          <h2 className="font-sans text-xs font-bold uppercase tracking-[0.24em] text-lantern">Reach us</h2>
+          <ul className="mt-5 space-y-4 text-sm text-cream/80">
+            <li className="flex gap-3">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-lantern" aria-hidden="true" />
+              <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-lantern">
+                {fullAddress}
+              </a>
+            </li>
+            <li className="flex gap-3">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-lantern" aria-hidden="true" />
+              <a href={telLink} className="hover:text-lantern">
+                {site.phone}
+              </a>
+            </li>
+            <li className="flex gap-3">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-lantern" aria-hidden="true" />
+              <a href={`mailto:${site.email}`} className="break-all hover:text-lantern">
+                {site.email}
+              </a>
+            </li>
+          </ul>
+          <a
+            href={whatsappLink(`Hello ${site.name}, I would like to ask about a stay.`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-light mt-6"
+          >
+            <WhatsAppIcon className="h-4 w-4" />
+            Message us on WhatsApp
+          </a>
+          <p className="mt-6 text-xs text-cream/55">
+            <a href={site.facebookUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-lantern hover:underline">
+              Facebook
+            </a>
+            <span aria-hidden="true"> / </span>
+            <a href={site.bookingUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:text-lantern hover:underline">
+              Booking.com
+            </a>
+          </p>
+        </Reveal>
+      </div>
 
-          <div>
-            <h4 className="font-serif text-xl font-semibold text-brand-gold mb-4">Direct Channels</h4>
-            <ul className="flex flex-col gap-2.5 text-sm text-[#f5f3ee]/70">
-              <li><a href={`tel:${RESORT_INFO.phone.replace(/\s+/g, '')}`} className="hover:text-brand-gold transition-colors">{RESORT_INFO.phone}</a></li>
-              <li><a href={RESORT_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-brand-gold transition-colors">WhatsApp Concierge</a></li>
-              <li><a href={RESORT_INFO.facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:text-brand-gold transition-colors">Facebook Page</a></li>
-              <li><a href={RESORT_INFO.bookingUrl} target="_blank" rel="noopener noreferrer" className="hover:text-brand-gold transition-colors">Booking.com Listing</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-white/10 pt-6 text-xs sm:text-sm text-[#f5f3ee]/60">
-          <span>&copy; 2026 Rocky Life Eco Resort, Elpitiya, Sri Lanka.</span>
-          <span>Always Open &bull; Coordinates: {RESORT_INFO.coordinates.lat}, {RESORT_INFO.coordinates.lng}</span>
+      <div className="border-t border-cream/10">
+        <div className="container-page flex flex-col gap-2 py-6 text-xs text-cream/50 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            &copy; {new Date().getFullYear()} {site.name}. All rights reserved.
+          </p>
+          
         </div>
       </div>
     </footer>

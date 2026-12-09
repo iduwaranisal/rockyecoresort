@@ -34,3 +34,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# private client documents (founder details, registration number, consultant phone)
+/client-source/
