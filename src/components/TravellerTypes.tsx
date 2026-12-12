@@ -37,7 +37,7 @@ const travellers: Traveller[] = [
     photo: photos.villaNightPortrait,
     focal: '50% 60%',
     cell: 'lg:col-span-4 lg:row-span-2',
-    frame: 'rounded-t-[9rem] rounded-b-[2rem]',
+    frame: 'rounded-3xl',
     minH: 'min-h-[38rem] lg:min-h-0',
     shape: 'tall',
     delay: 0,
@@ -51,7 +51,7 @@ const travellers: Traveller[] = [
     photo: photos.pavilionWaterfallRock,
     focal: '55% 55%',
     cell: 'lg:col-span-8',
-    frame: 'rounded-bl-[1.25rem] rounded-br-[4rem] rounded-tl-[4rem] rounded-tr-[1.25rem]',
+    frame: 'rounded-3xl',
     minH: 'min-h-[30rem] lg:min-h-0',
     shape: 'wide',
     delay: 0.12,
@@ -65,7 +65,7 @@ const travellers: Traveller[] = [
     photo: photos.pavilionRockDusk,
     focal: '40% 50%',
     cell: 'lg:col-span-5',
-    frame: 'rounded-bl-[4rem] rounded-br-[1.25rem] rounded-tl-[1.25rem] rounded-tr-[4rem]',
+    frame: 'rounded-3xl',
     minH: 'min-h-[30rem] lg:min-h-0',
     shape: 'compact',
     delay: 0.2,
@@ -142,7 +142,7 @@ export default function TravellerTypes() {
 
           {/* small photo tile */}
           <Reveal delay={0.28} className="lg:col-span-3">
-            <figure className={`group relative isolate flex h-full min-h-[22rem] flex-col justify-end overflow-hidden rounded-t-full rounded-b-[2rem] text-cream lg:min-h-0 ${shadow}`}>
+            <figure className={`group relative isolate flex h-full min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl text-cream lg:min-h-0 ${shadow}`}>
               <Image
                 src={photos.bambooHearts.src}
                 alt={photos.bambooHearts.alt}

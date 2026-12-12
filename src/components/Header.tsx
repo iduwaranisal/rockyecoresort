@@ -5,21 +5,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
-import { site, whatsappLink } from '@/config/site';
-import WhatsAppIcon from './WhatsAppIcon';
+import { CalendarDays, Menu, X } from 'lucide-react';
+import { site } from '@/config/site';
+import type { SiteConfigDoc } from '@/lib/types';
 
-export default function Header() {
+export default function Header({ siteConfig }: { siteConfig?: Partial<SiteConfigDoc> }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
-  // The bar stays fully transparent over the hero and turns solid once the hero has scrolled behind it.
+  const name = siteConfig?.name ?? site.name;
+  const shortName = siteConfig?.shortName ?? site.shortName;
+  const descriptor = siteConfig?.descriptor ?? site.descriptor;
+
   useEffect(() => {
     const onScroll = () => {
-      const hero = document.querySelector('main > section');
-      const past = hero ? hero.getBoundingClientRect().bottom <= 96 : window.scrollY > 40;
-      setScrolled(past);
+      setScrolled(window.scrollY > 24);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -30,7 +31,6 @@ export default function Header() {
     };
   }, [pathname]);
 
-  // close the mobile menu when navigating, and lock page scroll while it is open
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -42,31 +42,31 @@ export default function Header() {
     };
   }, [open]);
 
-  const light = scrolled || open; // light bar with dark text
+  const light = scrolled || open;
   const text = light ? 'text-forest-deep' : 'text-white text-shadow-nav';
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color] duration-500 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,border-color] duration-300 ${
         open
-          ? 'bg-paper'
+          ? 'bg-white'
           : scrolled
-            ? 'bg-paper/95 shadow-[0_12px_40px_-28px_rgba(18,52,42,0.8)] backdrop-blur-xl'
+            ? 'border-b border-forest/10 bg-white shadow-[0_8px_30px_-18px_rgba(18,52,42,0.28)]'
             : 'bg-transparent'
       }`}
     >
       <div className="container-page flex h-[4.5rem] items-center justify-between gap-6 md:h-20">
-        <Link href="/" className={`group flex items-center gap-3.5 ${text}`} aria-label={`${site.name}, home`}>
+        <Link href="/" className={`group flex items-center gap-3.5 ${text}`} aria-label={`${name}, home`}>
           <span
-            className={`relative block h-12 w-12 shrink-0 overflow-hidden rounded-[0.9rem] shadow-md transition-all duration-500 group-hover:scale-105 md:h-[3.25rem] md:w-[3.25rem] ${
-              light ? 'ring-1 ring-forest/25' : 'ring-1 ring-white/45'
+            className={`relative block h-11 w-11 shrink-0 overflow-hidden rounded-xl shadow-md transition-all duration-300 group-hover:scale-105 md:h-12 md:w-12 ${
+              light ? 'ring-1 ring-forest/20' : 'ring-1 ring-white/45'
             }`}
           >
-            <Image src="/brand/logo-badge.jpg" alt="" fill sizes="52px" className="object-cover" priority />
+            <Image src="/brand/logo-badge.jpg" alt="" fill sizes="48px" className="object-cover" priority />
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-serif text-[1.35rem] font-bold uppercase tracking-[0.14em] sm:text-2xl">{site.shortName}</span>
-            <span className="mt-1.5 text-[0.62rem] font-bold uppercase tracking-[0.42em] opacity-90">{site.descriptor}</span>
+            <span className="font-serif text-[1.3rem] font-bold uppercase tracking-[0.14em] sm:text-2xl">{shortName}</span>
+            <span className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.42em] opacity-90">{descriptor}</span>
           </span>
         </Link>
 
@@ -95,15 +95,13 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a
-            href={whatsappLink(`Hello ${site.name}, I would like to ask about a stay.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`btn hidden sm:inline-flex ${light ? 'btn-whatsapp' : 'btn-light'}`}
+          <Link
+            href="/booking"
+            className={`btn hidden sm:inline-flex ${light ? 'btn-primary' : 'btn-light'}`}
           >
-            <WhatsAppIcon className="h-4 w-4" />
-            Enquire
-          </a>
+            <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            Book Now
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -126,17 +124,17 @@ export default function Header() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'calc(100svh - 4.5rem)' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden lg:hidden"
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden bg-white lg:hidden"
           >
             <nav aria-label="Mobile" className="container-page flex h-full flex-col justify-between pb-10 pt-6">
               <ul className="flex flex-col">
-                {[{ label: 'Home', href: '/' }, ...site.nav].map((item, i) => (
+                {[{ label: 'Home', href: '/' }, ...site.nav, { label: 'Book Stay', href: '/booking' }].map((item, i) => (
                   <motion.li
                     key={item.href}
-                    initial={{ opacity: 0, y: 16 }}
+                    initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.08 + i * 0.05, duration: 0.5 }}
+                    transition={{ delay: 0.05 + i * 0.04, duration: 0.4 }}
                     className="border-b border-forest/10"
                   >
                     <Link
@@ -149,15 +147,10 @@ export default function Header() {
                   </motion.li>
                 ))}
               </ul>
-              <a
-                href={whatsappLink(`Hello ${site.name}, I would like to ask about a stay.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp w-full"
-              >
-                <WhatsAppIcon className="h-4 w-4" />
-                Enquire on WhatsApp
-              </a>
+              <Link href="/booking" className="btn btn-primary w-full">
+                <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                Check Availability &amp; Book
+              </Link>
             </nav>
           </motion.div>
         )}

@@ -4,30 +4,92 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
-import { facilities } from '@/data/facilities';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Coffee,
+  Flame,
+  Leaf,
+  MapPin,
+  Mountain,
+  Sparkles,
+  Trees,
+  UtensilsCrossed,
+  Waves,
+  type LucideIcon,
+} from 'lucide-react';
+import { facilities as defaultFacilities } from '@/data/facilities';
+import type { FacilityDoc, FacilityIconName } from '@/lib/types';
 import Reveal from './Reveal';
+import SmartImage from './SmartImage';
 import WaveDivider from './WaveDivider';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export default function FacilityShowcase() {
+const ICON_MAP: Record<FacilityIconName, LucideIcon> = {
+  Mountain,
+  Waves,
+  UtensilsCrossed,
+  Flame,
+  Trees,
+  Coffee,
+  Leaf,
+  Sparkles,
+};
+
+export default function FacilityShowcase({ facilities }: { facilities?: FacilityDoc[] }) {
+  const list =
+    facilities && facilities.length > 0
+      ? facilities
+      : defaultFacilities.map((f, i) => ({
+          id: f.id,
+          label: f.label,
+          kicker: f.kicker,
+          title: f.title,
+          text: f.text,
+          highlights: f.highlights,
+          icon: (f.id === 'stone-pool'
+            ? 'Waves'
+            : f.id === 'pavilion-dining'
+              ? 'UtensilsCrossed'
+              : f.id === 'evenings'
+                ? 'Flame'
+                : f.id === 'rainforest'
+                  ? 'Trees'
+                  : f.id === 'artisan-tea'
+                    ? 'Coffee'
+                    : f.id === 'stillness'
+                      ? 'Leaf'
+                      : 'Mountain') as FacilityIconName,
+          photo: f.photo ?? null,
+          focal: f.focal,
+          mapNo: f.mapNo,
+          href: f.href,
+          active: true,
+          order: i + 1,
+        }));
+
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const listRef = useRef<HTMLDivElement | null>(null);
-  const active = facilities[index];
-  const count = facilities.length;
+  const count = list.length;
+  const active = list[index % count];
+  const ActiveIcon = ICON_MAP[active.icon] ?? Sparkles;
+  void ActiveIcon;
 
   const select = (next: number, focus = false) => {
     const i = (next + count) % count;
     setIndex(i);
     const tab = tabRefs.current[i];
     if (tab) {
-      // scroll only the tab strip (never the page) so the active chip stays centred on small screens
-      const list = listRef.current;
-      if (list && list.scrollWidth > list.clientWidth) {
-        list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      const el = listRef.current;
+      if (el && el.scrollWidth > el.clientWidth) {
+        el.scrollTo({
+          left: tab.offsetLeft - (el.clientWidth - tab.offsetWidth) / 2,
+          behavior: reduce ? 'auto' : 'smooth',
+        });
       }
       if (focus) tab.focus({ preventScroll: true });
     }
@@ -60,12 +122,10 @@ export default function FacilityShowcase() {
     <section id="facilities" className="relative isolate overflow-hidden bg-emerald-night text-cream">
       <WaveDivider edge="top" tone="text-paper" />
       <WaveDivider edge="bottom" tone="text-paper" variant="b" />
-      {/* atmosphere */}
       <div className="pointer-events-none absolute -left-32 top-24 -z-10 h-[34rem] w-[34rem] rounded-full bg-lantern/[0.07] blur-3xl" />
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_0%,rgba(76,122,58,0.28),transparent_55%)]" />
 
       <div className="container-page py-28 sm:py-36">
-        {/* heading row */}
         <div className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <Reveal y={16}>
@@ -95,7 +155,6 @@ export default function FacilityShowcase() {
         </div>
 
         <div className="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-12 lg:gap-10">
-          {/* tab list: swipeable chips on small screens, numbered rail from lg */}
           <Reveal className="min-w-0 lg:col-span-4" y={20}>
             <div
               ref={listRef}
@@ -104,8 +163,9 @@ export default function FacilityShowcase() {
               onKeyDown={onKeyDown}
               className="relative -mx-5 flex snap-x snap-mandatory gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:snap-none lg:flex-col lg:gap-1.5 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
             >
-              {facilities.map((f, i) => {
+              {list.map((f, i) => {
                 const on = i === index;
+                const Icon = ICON_MAP[f.icon] ?? Sparkles;
                 return (
                   <button
                     key={f.id}
@@ -132,15 +192,19 @@ export default function FacilityShowcase() {
                       />
                     )}
                     <span
-                      className={`hidden font-display text-sm font-bold tabular-nums lining-nums transition-colors duration-300 lg:inline ${on ? 'text-lantern' : 'text-cream/35'}`}
+                      className={`hidden font-display text-sm font-bold tabular-nums lining-nums transition-colors duration-300 lg:inline ${
+                        on ? 'text-lantern' : 'text-cream/35'
+                      }`}
                       aria-hidden="true"
                     >
                       {String(i + 1).padStart(2, '0')}
                     </span>
-                    <f.icon className={`h-4 w-4 shrink-0 lg:h-5 lg:w-5 ${on ? 'text-lantern' : 'text-cream/50'}`} strokeWidth={1.6} aria-hidden="true" />
+                    <Icon className={`h-4 w-4 shrink-0 lg:h-5 lg:w-5 ${on ? 'text-lantern' : 'text-cream/50'}`} strokeWidth={1.6} aria-hidden="true" />
                     <span className="lg:flex-1 lg:whitespace-normal">{f.label}</span>
                     <ChevronRight
-                      className={`ml-auto hidden h-4 w-4 shrink-0 transition-all duration-300 lg:block ${on ? 'translate-x-0 text-lantern opacity-100' : '-translate-x-1 opacity-0'}`}
+                      className={`ml-auto hidden h-4 w-4 shrink-0 transition-all duration-300 lg:block ${
+                        on ? 'translate-x-0 text-lantern opacity-100' : '-translate-x-1 opacity-0'
+                      }`}
                       aria-hidden="true"
                     />
                   </button>
@@ -149,16 +213,14 @@ export default function FacilityShowcase() {
             </div>
           </Reveal>
 
-          {/* preview */}
           <Reveal className="min-w-0 lg:col-span-8" delay={0.1} y={24}>
             <div
               role="tabpanel"
               id="facility-panel"
               aria-labelledby={`facility-tab-${active.id}`}
               tabIndex={0}
-              className="overflow-hidden rounded-bl-[1.5rem] rounded-br-[4.5rem] rounded-tl-[4.5rem] rounded-tr-[1.5rem] border border-cream/15 bg-forest-deep/60 shadow-[0_50px_90px_-50px_rgba(0,0,0,0.9)] focus-visible:outline-lantern"
+              className="overflow-hidden rounded-3xl border border-cream/15 bg-forest-deep/60 shadow-[0_50px_90px_-50px_rgba(0,0,0,0.9)] focus-visible:outline-lantern"
             >
-              {/* image: crossfades, and can be dragged to move between places */}
               <motion.div
                 drag={reduce ? false : 'x'}
                 dragConstraints={{ left: 0, right: 0 }}
@@ -177,7 +239,7 @@ export default function FacilityShowcase() {
                     transition={reduce ? { duration: 0 } : { duration: 0.9, ease }}
                   >
                     {active.photo ? (
-                      <Image
+                      <SmartImage
                         src={active.photo.src}
                         alt={active.photo.alt}
                         fill
@@ -201,7 +263,6 @@ export default function FacilityShowcase() {
                   </motion.div>
                 </AnimatePresence>
 
-                {/* overlay: kicker, map number and previous / next */}
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-6">
                   <span className="glass-dark rounded-full px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.18em] text-lantern">
                     {active.kicker}
@@ -239,7 +300,6 @@ export default function FacilityShowcase() {
                 </div>
               </motion.div>
 
-              {/* editorial copy and highlights */}
               <div className="relative grid">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
@@ -252,7 +312,9 @@ export default function FacilityShowcase() {
                   >
                     <div className="grid gap-x-10 gap-y-7 xl:grid-cols-12">
                       <div className="xl:col-span-7">
-                        <h3 className="font-display text-[1.75rem] font-bold leading-tight text-white sm:text-[2.1rem]">{active.title}</h3>
+                        <h3 className="font-display text-[1.75rem] font-bold leading-tight text-white sm:text-[2.1rem]">
+                          {active.title}
+                        </h3>
                         <p className="mt-4 text-base leading-relaxed text-cream/80">{active.text}</p>
                       </div>
                       <ul className="grid content-start gap-3 xl:col-span-5 xl:row-span-2 xl:pt-2">

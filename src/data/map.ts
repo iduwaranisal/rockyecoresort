@@ -29,15 +29,15 @@ export const mapPoints: MapPoint[] = [
   { n: 2, id: 'parking', name: 'Parking', category: 'arrival', x: 318, y: 452, text: 'Parking on site, close to the entrance road and the spice garden.', photo: photos.villaPoolPavilion, focal: '50% 60%', nearby: true },
   { n: 3, id: 'cinnamon', name: 'Cinnamon garden', category: 'nature', x: 366, y: 436, text: 'Cinnamon grows near the parking area, the first stop of the spice garden.', photo: photos.stoneBenches, focal: '50% 70%', nearby: true },
   { n: 4, id: 'pepper', name: 'Black pepper garden', category: 'nature', x: 414, y: 426, text: 'Black pepper grows next to the cinnamon, part of the estate spice garden.', photo: photos.villaTreelinePortrait, focal: '50% 75%', nearby: true },
-  { n: 5, id: 'villa-cabana', name: 'Villa Cabana', category: 'stay', x: 538, y: 292, text: 'A cabin on the eastern side of the land, beside the rock outcrops and the summer hut.', photo: photos.villaTrees, focal: '50% 50%' },
-  { n: 6, id: 'rock-cave', name: 'Rock Cave', category: 'stay', x: 402, y: 214, text: 'A two-bedroom retreat set against a granite formation and its cave, in the heart of the estate.', photo: photos.pavilionAboveRock, focal: '50% 60%', nearby: true },
+  { n: 5, id: 'villa-cabana', name: 'Rockside Villa', category: 'stay', x: 538, y: 292, text: 'A quiet timber villa on the eastern side of the land, beside the granite outcrops and summer hut.', photo: photos.villaTrees, focal: '50% 50%' },
+  { n: 6, id: 'rock-cave', name: 'Rock Cave Retreat', category: 'stay', x: 402, y: 214, text: 'A two-bedroom retreat set against a granite formation and its cave, in the heart of the estate.', photo: photos.stoneRoom, focal: '50% 60%' },
   { n: 7, id: 'meditation', name: 'Meditation area', category: 'experience', x: 676, y: 132, text: 'A quiet area in the north-east corner of the land, set aside for stillness among rock and trees.', photo: photos.villaSunsetPortrait, focal: '50% 35%', nearby: true },
   { n: 8, id: 'tea-factory', name: 'Handmade tea factory', category: 'experience', x: 338, y: 324, text: 'Where handmade Artisan Tea is made, the craft at the heart of the estate.', photo: photos.villaMist, focal: '50% 45%', nearby: true },
   { n: 9, id: 'restaurant', name: 'Open restaurant', category: 'experience', x: 296, y: 312, text: 'An open-air restaurant beside a well-equipped kitchen, near the handmade tea factory.', photo: photos.pavilionLounge, focal: '50% 55%' },
   { n: 10, id: 'ayurveda', name: 'Ayurvedic Medicine Center', category: 'experience', x: 286, y: 262, text: 'Marked on the site plan as the Ayurvedic Medicine Center. Ask the team what is currently on offer.', photo: photos.timberRoom, focal: '50% 40%', nearby: true },
   { n: 11, id: 'pool', name: 'Pool', category: 'nature', x: 244, y: 136, text: 'The stone-rimmed pool at the heart of the estate, set below granite boulders.', photo: photos.rockPool, focal: '50% 55%' },
-  { n: 12, id: 'villa-wooden', name: 'Villa Wooden', category: 'stay', x: 286, y: 112, text: 'The timber villa beside the pool, with its tall peaked roof and loft bedrooms.', photo: photos.villaPoolDay, focal: '50% 50%' },
-  { n: 13, id: 'wooden-cabana', name: 'Wooden Cabana', category: 'stay', x: 330, y: 96, text: 'A timber cabana close to the pool and Villa Wooden.', photo: photos.villaGlass, focal: '50% 50%' },
+  { n: 12, id: 'villa-wooden', name: 'Wooden Villa', category: 'stay', x: 286, y: 112, text: 'The timber villa beside the pool, with its tall peaked roof and loft bedrooms.', photo: photos.villaPoolDay, focal: '50% 50%' },
+  { n: 13, id: 'wooden-cabana', name: 'Wooden Cabana', category: 'stay', x: 330, y: 96, text: 'A timber cabana close to the pool and Wooden Villa.', photo: photos.villaGlass, focal: '50% 50%' },
 ];
 
 export const categoryMeta: Record<MapCategory, { label: string; color: string }> = {

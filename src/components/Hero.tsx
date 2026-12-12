@@ -4,20 +4,29 @@ import Link from 'next/link';
 import { getImageProps } from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { heroSlides, heroStats } from '@/data/hero';
-import { site, whatsappLink } from '@/config/site';
+import { ArrowRight, CalendarDays } from 'lucide-react';
+import { heroSlides as defaultSlides, heroStats as defaultStats } from '@/data/hero';
+import type { HeroSlideConfig, HeroStatConfig } from '@/lib/types';
 import CountUp from './CountUp';
 import WaveDivider from './WaveDivider';
-import WhatsAppIcon from './WhatsAppIcon';
 
 const INTERVAL = 7000;
 
-function SlideImage({ index, active }: { index: number; active: boolean }) {
-  const slide = heroSlides[index];
+function SlideImage({ slide, index, active }: { slide: HeroSlideConfig; index: number; active: boolean }) {
+  const isDynamicDesktop = slide.desktop.src.startsWith('/api/') || slide.desktop.src.startsWith('http');
   const common = { fill: true as const, sizes: '100vw', quality: 75, priority: index === 0 };
-  const desktop = getImageProps({ ...common, src: slide.desktop.src, alt: slide.desktop.alt });
-  const mobile = slide.mobile ? getImageProps({ ...common, src: slide.mobile.src, alt: slide.mobile.alt }) : null;
+  const desktop = getImageProps({
+    ...common,
+    unoptimized: isDynamicDesktop,
+    src: slide.desktop.src,
+    alt: slide.desktop.alt,
+  });
+  const isDynamicMobile = slide.mobile
+    ? slide.mobile.src.startsWith('/api/') || slide.mobile.src.startsWith('http')
+    : false;
+  const mobile = slide.mobile
+    ? getImageProps({ ...common, unoptimized: isDynamicMobile, src: slide.mobile.src, alt: slide.mobile.alt })
+    : null;
   const { alt: _alt, ...imgProps } = desktop.props;
   void _alt;
 
@@ -42,37 +51,58 @@ function SlideImage({ index, active }: { index: number; active: boolean }) {
   );
 }
 
-export default function Hero() {
+export default function Hero({
+  slides,
+  stats,
+}: {
+  slides?: HeroSlideConfig[];
+  stats?: HeroStatConfig[];
+}) {
+  const activeSlides: HeroSlideConfig[] = useRef(
+    slides && slides.filter((s) => s.active !== false).length > 0
+      ? slides.filter((s) => s.active !== false)
+      : defaultSlides.map((s, i) => ({
+          id: `default-${i}`,
+          eyebrow: s.eyebrow,
+          headline: s.headline,
+          desktop: s.desktop,
+          mobile: s.mobile,
+          focal: s.focal,
+          active: true,
+        }))
+  ).current;
+
+  const activeStats = stats && stats.length > 0 ? stats : defaultStats;
+
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [hovering, setHovering] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const running = !hovering && !reduce; // pauses while hovered; off entirely for reduced motion
+  const running = !hovering && !reduce && activeSlides.length > 1;
 
   useEffect(() => {
     if (!running) return;
-    timer.current = setInterval(() => setIndex((i) => (i + 1) % heroSlides.length), INTERVAL);
+    timer.current = setInterval(() => setIndex((i) => (i + 1) % activeSlides.length), INTERVAL);
     return () => {
       if (timer.current) clearInterval(timer.current);
     };
-  }, [running, index]);
+  }, [running, index, activeSlides.length]);
 
-  const slide = heroSlides[index];
+  const slide = activeSlides[index % activeSlides.length];
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Resort highlights"
-      className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden sm:justify-end bg-forest-deep text-cream"
+      className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden bg-forest-deep text-cream sm:justify-end"
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
     >
       <div className="absolute inset-0 -z-10">
-        {heroSlides.map((s, i) => (
-          <SlideImage key={s.desktop.src} index={i} active={i === index} />
+        {activeSlides.map((s, i) => (
+          <SlideImage key={s.id || s.desktop.src} slide={s} index={i} active={i === index} />
         ))}
-        {/* vignette and legibility overlays */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#06180f]/95 via-[#06180f]/25 to-[#06180f]/45" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#06180f]/70 via-[#06180f]/20 to-transparent" />
         <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-black/45 to-transparent" />
@@ -94,7 +124,7 @@ export default function Hero() {
               }}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${index + 1} of ${heroSlides.length}`}
+              aria-label={`${index + 1} of ${activeSlides.length}`}
             >
               <motion.span
                 variants={{
@@ -119,9 +149,8 @@ export default function Hero() {
             </motion.div>
           </AnimatePresence>
 
-          {/* slim animated highlight strip */}
           <dl className="mx-auto mt-8 grid w-full max-w-full grid-cols-4 items-stretch divide-x divide-white/35 sm:mx-0 sm:mt-6 sm:inline-flex sm:w-auto">
-            {heroStats.map((st, i) => (
+            {activeStats.map((st, i) => (
               <div key={st.label} className="flex flex-col-reverse items-center justify-end px-1.5 text-center sm:px-7 sm:first:pl-0">
                 <dt className="text-shadow-hero mt-1.5 text-[0.5rem] font-semibold uppercase leading-tight tracking-[0.1em] text-cream sm:mt-1 sm:text-[0.64rem] sm:whitespace-nowrap sm:tracking-[0.16em]">
                   {st.label}
@@ -135,22 +164,16 @@ export default function Hero() {
           </dl>
 
           <div className="mx-auto mt-8 flex w-full max-w-xs flex-col gap-3 sm:mx-0 sm:mt-6 sm:max-w-none sm:flex-row">
-            <a
-              href={whatsappLink(`Hello ${site.name}, I would like to ask about a stay.`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp"
-            >
-              <WhatsAppIcon className="h-4 w-4" />
-              Enquire on WhatsApp
-            </a>
+            <Link href="/booking" className="btn btn-light">
+              <CalendarDays className="h-4 w-4" aria-hidden="true" />
+              Book Your Stay
+            </Link>
             <Link href="/stay" className="btn btn-ghost-light border-white/70 bg-black/20 font-semibold text-white">
               See our stays
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
-
       </div>
       <WaveDivider edge="bottom" tone="text-paper" />
     </section>

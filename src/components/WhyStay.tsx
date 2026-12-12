@@ -61,7 +61,7 @@ export default function WhyStay() {
 
         <div className="mt-16 grid gap-6 lg:grid-cols-12 lg:gap-8">
           <Reveal className="relative lg:col-span-5" x={-24} y={0}>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[12rem] rounded-b-[2rem] border border-cream/15 lg:absolute lg:inset-0 lg:aspect-auto">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-cream/15 lg:absolute lg:inset-0 lg:aspect-auto">
               <Image
                 src={photos.pavilionLounge.src}
                 alt={photos.pavilionLounge.alt}
@@ -80,7 +80,7 @@ export default function WhyStay() {
             <ul className="grid gap-5 sm:grid-cols-2">
               {reasons.map((r, i) => (
                 <Reveal as="li" key={r.title} delay={0.08 + i * 0.09}>
-                  <div className={`glass-dark h-full p-7 ${i % 2 === 0 ? 'rounded-bl-[1rem] rounded-br-[2.75rem] rounded-tl-[2.75rem] rounded-tr-[1rem]' : 'rounded-bl-[2.75rem] rounded-br-[1rem] rounded-tl-[1rem] rounded-tr-[2.75rem]'} transition-colors duration-500 hover:bg-cream/10`}>
+                  <div className="glass-dark h-full rounded-2xl p-7 transition-colors duration-500 hover:bg-cream/10">
                     <span className="grid h-12 w-12 place-items-center rounded-full bg-lantern/15 text-lantern">
                       <r.icon className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
                     </span>
@@ -92,10 +92,10 @@ export default function WhyStay() {
             </ul>
 
             <Reveal delay={0.2} className="mt-8 grid grid-cols-2 gap-4">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-full border border-cream/15">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-cream/15">
                 <Image src={photos.poolGrill.src} alt={photos.poolGrill.alt} fill sizes="(min-width: 1024px) 22vw, 50vw" className="object-cover" />
               </div>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-bl-[2.5rem] rounded-br-[0.75rem] rounded-tl-[0.75rem] rounded-tr-[2.5rem] border border-cream/15">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-cream/15">
                 <Image src={photos.stoneBenches.src} alt={photos.stoneBenches.alt} fill sizes="(min-width: 1024px) 22vw, 50vw" className="object-cover" />
               </div>
             </Reveal>

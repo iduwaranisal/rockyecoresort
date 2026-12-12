@@ -88,7 +88,7 @@ export default function ResortMap() {
           })}
         </div>
 
-        <div className="relative overflow-hidden rounded-bl-[1.25rem] rounded-br-[1.25rem] rounded-tl-[3.5rem] rounded-tr-[1.25rem] border border-forest/15 bg-[#efe6d0] shadow-[0_30px_70px_-45px_rgba(18,52,42,0.7)]">
+        <div className="relative overflow-hidden rounded-3xl border border-forest/15 bg-[#efe6d0] shadow-[0_30px_70px_-45px_rgba(18,52,42,0.7)]">
           <svg
             viewBox={`0 0 ${W} ${H}`}
             role="group"
@@ -273,7 +273,7 @@ export default function ResortMap() {
 
       {/* detail panel */}
       <div className="min-w-0 lg:col-span-4">
-        <div className="glass sticky top-28 overflow-hidden rounded-bl-[1.25rem] rounded-br-[3.5rem] rounded-tl-[3.5rem] rounded-tr-[1.25rem]">
+        <div className="glass sticky top-28 overflow-hidden rounded-3xl">
           <AnimatePresence mode="wait">
             <motion.div
               key={selected.id}

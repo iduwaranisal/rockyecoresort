@@ -1,18 +1,34 @@
 'use client';
 
-import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { gallery, galleryFilters, type ImageCategory } from '@/data/images';
+import { gallery as defaultGallery, galleryFilters, type ImageCategory } from '@/data/images';
+import type { GalleryDoc } from '@/lib/types';
+import SmartImage from './SmartImage';
 
-export default function GalleryGrid() {
+export default function GalleryGrid({ items: propItems }: { items?: GalleryDoc[] }) {
+  const source =
+    propItems && propItems.length > 0
+      ? propItems
+      : defaultGallery.map((g, i) => ({
+          id: `g-${i}`,
+          src: g.src,
+          w: g.w,
+          h: g.h,
+          alt: g.alt,
+          category: g.category,
+          caption: g.caption,
+          active: true,
+          order: i + 1,
+        }));
+
   const [filter, setFilter] = useState<'all' | ImageCategory>('all');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
-  const items = filter === 'all' ? gallery : gallery.filter((g) => g.category === filter);
+  const items = filter === 'all' ? source : source.filter((g) => g.category === filter);
 
   const close = useCallback(() => {
     setOpenIndex(null);
@@ -20,7 +36,7 @@ export default function GalleryGrid() {
   }, []);
   const step = useCallback(
     (dir: 1 | -1) => setOpenIndex((i) => (i === null ? i : (i + dir + items.length) % items.length)),
-    [items.length],
+    [items.length]
   );
 
   useEffect(() => {
@@ -32,7 +48,6 @@ export default function GalleryGrid() {
       if (e.key === 'ArrowRight') step(1);
       if (e.key === 'ArrowLeft') step(-1);
       if (e.key === 'Tab') {
-        // keep focus inside the dialog: only three focusable controls
         const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-lightbox-control]'));
         const first = nodes[0];
         const last = nodes[nodes.length - 1];
@@ -79,7 +94,7 @@ export default function GalleryGrid() {
           {items.map((g, i) => (
             <motion.li
               layout
-              key={g.src}
+              key={g.id || g.src}
               initial={{ opacity: 0, y: 28, scale: 0.97 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true, margin: '0px 0px -8% 0px' }}
@@ -96,7 +111,7 @@ export default function GalleryGrid() {
                 className="group relative block w-full overflow-hidden rounded-2xl border border-forest/10 bg-sand"
                 aria-label={`Open photo: ${g.caption}`}
               >
-                <Image
+                <SmartImage
                   src={g.src}
                   alt={g.alt}
                   width={g.w}
@@ -153,7 +168,7 @@ export default function GalleryGrid() {
                   className="flex max-h-full max-w-full flex-col items-center"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <Image
+                  <SmartImage
                     src={current.src}
                     alt={current.alt}
                     width={current.w}
