@@ -170,7 +170,11 @@ export default function ExperiencesFacilitiesPanel({ experiences, facilities, on
 
   async function deleteExp() {
     if (!expSel || !window.confirm(`Delete "${expSel.title}"?`)) return;
-    await fetch(`/api/admin/experiences/${expSel.id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/admin/experiences/${expSel.id}`, { method: 'DELETE' }).catch(() => null);
+    if (!res?.ok) {
+      onToast('Could not delete the experience.', 'err');
+      return;
+    }
     onToast('Experience deleted.', 'ok');
     setExpSel(null);
     await onRefresh();
@@ -226,7 +230,11 @@ export default function ExperiencesFacilitiesPanel({ experiences, facilities, on
 
   async function deleteFac() {
     if (!facSel || !window.confirm(`Delete "${facSel.label}"?`)) return;
-    await fetch(`/api/admin/facilities/${facSel.id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/admin/facilities/${facSel.id}`, { method: 'DELETE' }).catch(() => null);
+    if (!res?.ok) {
+      onToast('Could not delete the facility.', 'err');
+      return;
+    }
     onToast('Facility deleted.', 'ok');
     setFacSel(null);
     await onRefresh();

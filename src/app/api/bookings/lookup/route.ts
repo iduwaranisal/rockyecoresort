@@ -1,7 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getBookingByRef } from '@/lib/bookings';
+import { isRateLimited } from '@/lib/rate-limit';
 
 export async function GET(request: NextRequest) {
+  if (isRateLimited(request, 'lookup', 20, 10 * 60_000)) {
+    return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
+  }
+
   const ref = request.nextUrl.searchParams.get('ref')?.trim();
   if (!ref) {
     return NextResponse.json({ error: 'Booking reference is required.' }, { status: 400 });

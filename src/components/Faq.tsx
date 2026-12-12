@@ -42,7 +42,7 @@ const defaultFaqs: FaqConfig[] = [
   {
     id: 'rates-availability',
     q: 'How do I ask about rates and availability?',
-    a: 'Use our live availability calendar on the Contact & Booking page, or message us on WhatsApp or by email.',
+    a: 'Indicative nightly rates in US dollars are shown with each stay, and the booking calendar adds them up for your dates. Our team confirms the final rate when you book, or you can ask us on WhatsApp.',
     active: true,
   },
 ];

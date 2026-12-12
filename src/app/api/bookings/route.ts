@@ -1,7 +1,15 @@
 import { NextResponse } from 'next/server';
 import { BookingConflictError, BookingValidationError, createBooking } from '@/lib/bookings';
+import { isRateLimited } from '@/lib/rate-limit';
 
 export async function POST(request: Request) {
+  if (isRateLimited(request, 'booking', 6, 10 * 60_000)) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please wait a few minutes or message us on WhatsApp.' },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await request.json()) as {
       roomId?: string;

@@ -2,6 +2,7 @@
 
 import { BedDouble, CalendarCheck, CalendarPlus, Check, Clock, DollarSign, Lock, X } from 'lucide-react';
 import { formatReadableDate } from '@/lib/dates';
+import { formatMoney } from '@/lib/money';
 import type { BookingDoc, RoomDoc } from '@/lib/types';
 
 export interface OverviewStats {
@@ -37,65 +38,44 @@ export default function OverviewPanel({
   const revenueText =
     stats && Object.keys(stats.revenueByCurrency).length > 0
       ? Object.entries(stats.revenueByCurrency)
-          .map(([cur, amt]) => `${cur} ${amt.toLocaleString()}`)
+          .map(([cur, amt]) => formatMoney(amt, cur))
           .join(' + ')
-      : 'No priced stays';
+      : formatMoney(0);
 
   const cards = [
-    {
-      label: 'Pending',
-      value: stats?.pendingBookings ?? 0,
-      sub: 'Awaiting review',
-      icon: Clock,
-      accent: 'bg-lantern/20 text-[#92400e]',
-    },
+    { label: 'Pending requests', value: stats?.pendingBookings ?? 0, sub: 'Waiting for you', icon: Clock },
     {
       label: 'Confirmed',
       value: stats?.confirmedBookings ?? 0,
-      sub: `${stats?.monthNights ?? 0} nights this month`,
+      sub: `${stats?.monthNights ?? 0} nights held this month`,
       icon: CalendarCheck,
-      accent: 'bg-forest/15 text-forest',
     },
     {
-      label: 'Properties',
-      value: stats?.activeRooms ?? rooms.filter((r) => r.active && !r.temporarilyUnavailable).length,
-      sub: `${rooms.filter((r) => r.temporarilyUnavailable).length} temp. unavailable`,
+      label: 'Stays',
+      value: stats?.activeRooms ?? rooms.filter((r) => r.active).length,
+      sub: `${rooms.filter((r) => r.temporarilyUnavailable).length} unavailable`,
       icon: BedDouble,
-      accent: 'bg-moss/15 text-moss',
     },
-    {
-      label: 'Revenue',
-      value: revenueText,
-      sub: 'Confirmed bookings',
-      icon: DollarSign,
-      accent: 'bg-forest-deep text-lantern',
-    },
+    { label: 'Revenue', value: revenueText, sub: 'Confirmed bookings', icon: DollarSign },
   ];
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((c) => (
-          <div
-            key={c.label}
-            className="rounded-2xl border border-forest/12 bg-[#fffdf8] p-5 shadow-[0_14px_40px_-30px_rgba(18,52,42,0.5)]"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-ink/55">{c.label}</p>
-                <p className="mt-2 truncate font-serif text-3xl font-semibold text-forest-deep">{c.value}</p>
-                <p className="mt-1 text-xs text-ink/60">{c.sub}</p>
-              </div>
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${c.accent}`}>
-                <c.icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-            </div>
+          <div key={c.label} className="card-surface p-5">
+            <p className="flex items-center gap-2 text-sm font-medium text-ink/60">
+              <c.icon className="h-4 w-4 text-forest" aria-hidden="true" />
+              {c.label}
+            </p>
+            <p className="mt-2 truncate text-2xl font-bold tracking-tight text-ink">{c.value}</p>
+            <p className="mt-0.5 text-xs text-ink/55">{c.sub}</p>
           </div>
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-forest/12 bg-[#fffdf8] p-5 lg:col-span-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="card-surface p-5 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-forest/10 pb-3">
             <h2 className="font-serif text-2xl font-semibold text-forest-deep">Pending Requests</h2>
             <button
@@ -147,7 +127,7 @@ export default function OverviewPanel({
           )}
         </div>
 
-        <div className="rounded-2xl border border-forest/12 bg-[#fffdf8] p-5 lg:col-span-6">
+        <div className="card-surface p-5 lg:col-span-6">
           <div className="flex items-center justify-between border-b border-forest/10 pb-3">
             <h2 className="font-serif text-2xl font-semibold text-forest-deep">Upcoming Stays</h2>
             <button type="button" onClick={onOpenCalendar} className="text-xs font-semibold text-forest hover:underline">

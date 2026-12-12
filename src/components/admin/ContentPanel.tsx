@@ -99,7 +99,11 @@ export default function ContentPanel({ siteConfig, gallery, onRefresh, onToast }
 
   async function deleteGalleryPhoto(id: string) {
     if (!window.confirm('Remove this photo from gallery?')) return;
-    await fetch(`/api/admin/gallery/${id}`, { method: 'DELETE' });
+    const res = await fetch(`/api/admin/gallery/${id}`, { method: 'DELETE' }).catch(() => null);
+    if (!res?.ok) {
+      onToast('Could not remove the photo.', 'err');
+      return;
+    }
     onToast('Photo removed.', 'ok');
     await onRefresh();
   }

@@ -97,7 +97,7 @@ export default function Footer({ siteConfig }: { siteConfig?: Partial<SiteConfig
           </p>
           <Link href="/admin" className="inline-flex items-center gap-1.5 text-cream/55 transition-colors hover:text-lantern">
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            Admin Dashboard
+            Staff sign in
           </Link>
         </div>
       </div>

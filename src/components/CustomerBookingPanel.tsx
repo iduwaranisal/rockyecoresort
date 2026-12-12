@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { CalendarCheck2, Check, CheckCircle2, Search, ShieldCheck } from 'lucide-react';
-import { calculateStayPrice, countNights, formatReadableDate, isValidIsoDate } from '@/lib/dates';
+import { calculateStayTotal, countNights, formatReadableDate, isValidIsoDate } from '@/lib/dates';
+import { formatMoney } from '@/lib/money';
 import type { PublicBookingSlot, RoomDoc, SiteConfigDoc } from '@/lib/types';
 import BookingCalendar from './BookingCalendar';
 import WhatsAppIcon from './WhatsAppIcon';
@@ -92,21 +93,10 @@ export default function CustomerBookingPanel({
     [validCheckIn, validCheckOut]
   );
 
-  const estimatedPrice = useMemo(() => {
-    if (selectedRooms.length === 0 || !validCheckIn || !validCheckOut) return null;
-    let total = 0;
-    let hasRate = false;
-    const guestCount = Number(guests) || 2;
-    for (let i = 0; i < selectedRooms.length; i += 1) {
-      const r = selectedRooms[i];
-      const p = calculateStayPrice(r, validCheckIn, validCheckOut, i === 0 ? guestCount : r.baseGuests ?? 2);
-      if (p !== null) {
-        hasRate = true;
-        total += p;
-      }
-    }
-    return hasRate ? total : null;
-  }, [selectedRooms, validCheckIn, validCheckOut, guests]);
+  const estimatedPrice = useMemo(
+    () => calculateStayTotal(selectedRooms, validCheckIn, validCheckOut, Number(guests) || 2),
+    [selectedRooms, validCheckIn, validCheckOut, guests]
+  );
 
   async function refreshAvailability() {
     try {
@@ -138,7 +128,7 @@ export default function CustomerBookingPanel({
     ];
     if (guestInfo.phone) lines.push(`Phone: ${guestInfo.phone}`);
     if (guestInfo.email) lines.push(`Email: ${guestInfo.email}`);
-    if (booking.totalPrice) lines.push(`Estimated Rate: ${booking.currency} ${booking.totalPrice.toLocaleString()}`);
+    if (booking.totalPrice) lines.push(`Estimated total: ${formatMoney(booking.totalPrice, booking.currency)}`);
     if (guestInfo.message) lines.push('', guestInfo.message);
     return `https://wa.me/${siteConfig.phoneDigits}?text=${encodeURIComponent(lines.join('\n'))}`;
   }
@@ -190,6 +180,16 @@ export default function CustomerBookingPanel({
       return;
     }
 
+    const capacity = selectedRooms.reduce((sum, r) => sum + (r.maxGuests || 2), 0);
+    if (gNum > capacity) {
+      setErrorMsg(`The selected stays sleep up to ${capacity} guests. Add another property or contact us.`);
+      return;
+    }
+
+    // Open the tab while still inside the click, otherwise browsers block it after the request returns.
+    const popup = window.open('', '_blank');
+    if (popup) popup.opener = null;
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/bookings', {
@@ -209,6 +209,7 @@ export default function CustomerBookingPanel({
       });
       const data = await res.json();
       if (!res.ok) {
+        popup?.close();
         setErrorMsg(data.error || 'Could not complete booking. Please check your dates.');
         await refreshAvailability();
         return;
@@ -228,9 +229,9 @@ export default function CustomerBookingPanel({
       await refreshAvailability();
 
       // Send directly to WhatsApp alongside saving in Admin Dashboard
-      const waUrl = buildWhatsAppUrl(saved, guestSnapshot);
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (popup) popup.location.href = buildWhatsAppUrl(saved, guestSnapshot);
     } catch {
+      popup?.close();
       setErrorMsg('Network error while submitting your booking. Please try again.');
     } finally {
       setSubmitting(false);
@@ -262,7 +263,7 @@ export default function CustomerBookingPanel({
   const currency = selectedRooms[0]?.currency ?? 'USD';
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       {/* Shared Live Calendar */}
       <BookingCalendar
         mode="customer"
@@ -313,9 +314,9 @@ export default function CustomerBookingPanel({
                   <span className="font-semibold text-forest-deep">{confirmed.guests}</span>
                 </div>
                 <div>
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-ink/55">Estimated Rate</span>
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-ink/55">Estimated total</span>
                   <span className="font-semibold text-forest-deep">
-                    {confirmed.totalPrice ? `${confirmed.currency} ${confirmed.totalPrice.toLocaleString()}` : 'Confirmed by team'}
+                    {confirmed.totalPrice ? formatMoney(confirmed.totalPrice, confirmed.currency) : 'Confirmed by team'}
                   </span>
                 </div>
               </div>
@@ -340,7 +341,7 @@ export default function CustomerBookingPanel({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} noValidate className="grid gap-6" aria-label="Book your stay">
+        <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-6" aria-label="Book your stay">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-forest/10 pb-4">
             <div>
               <h3 className="font-serif text-3xl font-medium text-forest-deep">Reservation Details</h3>
@@ -356,9 +357,10 @@ export default function CustomerBookingPanel({
               </span>
               <span className="font-serif text-lg font-semibold text-forest-deep">
                 {estimatedPrice !== null
-                  ? `${currency} ${estimatedPrice.toLocaleString()} (${nights} nt)`
-                  : 'Request rates'}
+                  ? `${formatMoney(estimatedPrice, currency)} · ${nights} ${nights === 1 ? 'night' : 'nights'}`
+                  : 'Pick your dates'}
               </span>
+              {estimatedPrice !== null && <span className="block text-[11px] text-ink/60">Estimated total</span>}
             </div>
           </div>
 
@@ -411,7 +413,7 @@ export default function CustomerBookingPanel({
                         {unavailable
                           ? 'Temporarily unavailable'
                           : `Up to ${r.maxGuests} guests · ${
-                              r.pricePerNight > 0 ? `${r.currency} ${r.pricePerNight.toLocaleString()}/nt` : 'Request rates'
+                              r.pricePerNight > 0 ? `${formatMoney(r.weekdayRate || r.pricePerNight, r.currency)} / night` : 'Request rates'
                             }`}
                       </span>
                     </div>

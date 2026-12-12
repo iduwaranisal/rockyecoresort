@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { BedDouble, CalendarPlus, Plus, Save, Trash2 } from 'lucide-react';
 import type { PhotoAsset, RoomDoc } from '@/lib/types';
+import { formatMoney } from '@/lib/money';
 import SmartImage from '../SmartImage';
 import ImagePickerField from './ImagePickerField';
 
@@ -254,9 +255,9 @@ export default function RoomsPanel({ rooms, onRefresh, onToast, onManualBook }: 
             const selected = !creatingNew && editing?.id === r.id;
             const rateDisplay =
               (r.weekdayRate ?? 0) > 0 || (r.weekendRate ?? 0) > 0
-                ? `${r.currency} ${r.weekdayRate || r.pricePerNight} / ${r.weekendRate || r.pricePerNight}`
+                ? `${formatMoney(r.weekdayRate || r.pricePerNight, r.currency)} · weekend ${formatMoney(r.weekendRate || r.pricePerNight, r.currency)}`
                 : r.pricePerNight > 0
-                  ? `${r.currency} ${r.pricePerNight.toLocaleString()} / night`
+                  ? `${formatMoney(r.pricePerNight, r.currency)} / night`
                   : 'Request rates';
             return (
               <li
@@ -341,7 +342,7 @@ export default function RoomsPanel({ rooms, onRefresh, onToast, onManualBook }: 
 
           {/* Pricing block */}
           <div className="rounded-xl border border-forest/12 bg-paper p-4">
-            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-forest">Rates (set 0 to show Request Rates)</p>
+            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-forest">Price per night (0 shows "Request Rates")</p>
             <div className="grid gap-3 sm:grid-cols-5">
               <div>
                 <label className="mb-1 block text-[11px] font-semibold text-moss">Base / Night</label>
@@ -477,11 +478,9 @@ export default function RoomsPanel({ rooms, onRefresh, onToast, onManualBook }: 
           />
 
           {/* Room Gallery Manager */}
-          <div className="rounded-xl border border-forest/12 bg-paper p-4">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-wider text-forest">
-                Room Photo Gallery ({roomGallery.length})
-              </p>
+          <details className="rounded-xl border border-forest/12 bg-paper p-4">
+            <summary className="cursor-pointer text-sm font-semibold">More photos ({roomGallery.length})</summary>
+            <div className="mt-3 flex justify-end">
               <button
                 type="button"
                 onClick={() =>
@@ -538,7 +537,7 @@ export default function RoomsPanel({ rooms, onRefresh, onToast, onManualBook }: 
                 </div>
               ))}
             </div>
-          </div>
+          </details>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-forest/10 pt-4">
             <div className="flex flex-wrap gap-5">

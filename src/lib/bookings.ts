@@ -1,6 +1,7 @@
+import { randomInt } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { getDb } from './mongodb';
-import { calculateStayPrice, countNights, isValidIsoDate, listNights, todayIso } from './dates';
+import { MAX_STAY_NIGHTS, addDaysIso, calculateStayTotal, countNights, isValidIsoDate, listNights, todayIso } from './dates';
 import { getRooms } from './resort-data';
 import type { BookingDoc, BookingSource, BookingStatus, PublicBookingSlot, RoomDoc } from './types';
 
@@ -22,7 +23,8 @@ export class BookingValidationError extends Error {
 
 function generateBookingRef(): string {
   const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const rand = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join('');
   return `RL-${datePart}-${rand}`;
 }
 
@@ -76,24 +78,21 @@ export interface CreateBookingInput {
   totalPrice?: number | null;
 }
 
-function computeMultiRoomPrice(
-  rooms: RoomDoc[],
-  checkIn: string,
-  checkOut: string,
-  guests: number
-): number | null {
-  if (rooms.length === 0) return null;
-  let total = 0;
-  let hasAnyRate = false;
-  for (let i = 0; i < rooms.length; i += 1) {
-    const r = rooms[i];
-    const p = calculateStayPrice(r, checkIn, checkOut, i === 0 ? guests : r.baseGuests ?? 2);
-    if (p !== null) {
-      hasAnyRate = true;
-      total += p;
-    }
+const TEXT_LIMITS = { guestName: 80, guestEmail: 120, guestPhone: 30, message: 1000, adminNotes: 2000 } as const;
+
+function checkTextLimits(values: Partial<Record<keyof typeof TEXT_LIMITS, unknown>>): void {
+  for (const [field, max] of Object.entries(TEXT_LIMITS)) {
+    const value = values[field as keyof typeof TEXT_LIMITS];
+    if (value === undefined) continue;
+    if (typeof value !== 'string') throw new BookingValidationError('Please check the details you entered.');
+    if (value.length > max) throw new BookingValidationError(`Please keep each field short (limit ${max} characters).`);
   }
-  return hasAnyRate ? total : null;
+}
+
+function checkStayLength(checkIn: string, checkOut: string): void {
+  if (countNights(checkIn, checkOut) > MAX_STAY_NIGHTS) {
+    throw new BookingValidationError(`A stay cannot be longer than ${MAX_STAY_NIGHTS} nights.`);
+  }
 }
 
 export async function createBooking(input: CreateBookingInput): Promise<BookingDoc> {
@@ -124,6 +123,11 @@ export async function createBooking(input: CreateBookingInput): Promise<BookingD
   if (!allowPastDates && checkIn < todayIso()) {
     throw new BookingValidationError('Check-in date cannot be in the past.');
   }
+  if (!allowPastDates && checkIn > addDaysIso(todayIso(), 730)) {
+    throw new BookingValidationError('Bookings open up to two years ahead.');
+  }
+  checkStayLength(checkIn, checkOut);
+  checkTextLimits({ guestName, guestEmail, guestPhone, message, adminNotes });
 
   const allRooms = await getRooms({ includeInactive: allowPastDates });
   const availableCustomerRooms = allRooms.filter((r) => r.active && !r.temporarilyUnavailable);
@@ -167,6 +171,18 @@ export async function createBooking(input: CreateBookingInput): Promise<BookingD
     }
   }
 
+  if (!allowPastDates) {
+    if (!guestPhone.trim() && !guestEmail.trim()) {
+      throw new BookingValidationError('Please enter a phone number or email address so we can reach you.');
+    }
+    const capacity = targetRooms.reduce((sum, r) => sum + (r.maxGuests || 2), 0);
+    if (guests > capacity) {
+      throw new BookingValidationError(
+        `The selected stays sleep up to ${capacity} guests. Add another property or contact us.`
+      );
+    }
+  }
+
   if (guestEmail && !/^\S+@\S+\.\S+$/.test(guestEmail.trim())) {
     throw new BookingValidationError('Please enter a valid email address.');
   }
@@ -200,7 +216,7 @@ export async function createBooking(input: CreateBookingInput): Promise<BookingD
     typeof totalPrice === 'number'
       ? totalPrice
       : status !== 'blocked'
-        ? computeMultiRoomPrice(targetRooms, checkIn, checkOut, Math.round(guests))
+        ? calculateStayTotal(targetRooms, checkIn, checkOut, Math.round(guests))
         : null;
 
   const isAllAvailable =
@@ -362,6 +378,21 @@ export async function updateAdminBooking(
   if (!ObjectId.isValid(id)) {
     throw new BookingValidationError('Invalid booking ID.');
   }
+  if (patch.status !== undefined && ![...BLOCKING_STATUSES, 'cancelled'].includes(patch.status)) {
+    throw new BookingValidationError('Unknown booking status.');
+  }
+  if (patch.guests !== undefined && (!Number.isInteger(patch.guests) || patch.guests < 0 || patch.guests > 40)) {
+    throw new BookingValidationError('Number of guests must be between 0 and 40.');
+  }
+  if (
+    patch.totalPrice !== undefined &&
+    patch.totalPrice !== null &&
+    (!Number.isFinite(patch.totalPrice) || patch.totalPrice < 0)
+  ) {
+    throw new BookingValidationError('Total price must be zero or more.');
+  }
+  checkTextLimits(patch);
+
   const db = await getDb();
   const objectId = new ObjectId(id);
   const existing = await db.collection('bookings').findOne({ _id: objectId });
@@ -388,6 +419,8 @@ export async function updateAdminBooking(
   if (!isValidIsoDate(nextCheckIn) || !isValidIsoDate(nextCheckOut) || nextCheckOut <= nextCheckIn) {
     throw new BookingValidationError('Check-out date must be after check-in date.');
   }
+
+  checkStayLength(nextCheckIn, nextCheckOut);
 
   const allRooms = await getRooms({ includeInactive: true });
   const roomMap = new Map(allRooms.map((r) => [r.id, r]));
@@ -490,7 +523,7 @@ export async function updateAdminBooking(
     updateFields.totalPrice = patch.totalPrice;
   } else if (datesOrRoomChanged && nextStatus !== 'blocked') {
     const guestCount = patch.guests ?? Number(existing.guests || 2);
-    updateFields.totalPrice = computeMultiRoomPrice(targetRooms, nextCheckIn, nextCheckOut, guestCount);
+    updateFields.totalPrice = calculateStayTotal(targetRooms, nextCheckIn, nextCheckOut, guestCount);
   }
 
   const updated = await db

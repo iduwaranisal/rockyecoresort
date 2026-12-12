@@ -311,3 +311,53 @@ details.faq[open] .faq-icon {
     animation: none;
   }
 }
+
+/* ---------- Admin: one quiet, compact style for every panel. Unlayered so it wins over utilities. ---------- */
+.admin h1,
+.admin h2,
+.admin h3,
+.admin .font-serif {
+  font-family: var(--font-sans);
+  letter-spacing: -0.015em;
+}
+
+.admin h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.admin h2,
+.admin h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.admin label.uppercase,
+.admin p.uppercase,
+.admin span.uppercase.text-moss,
+.admin th {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.admin label.uppercase {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.admin .field {
+  border-radius: 0.625rem;
+  background: #fff;
+}
+
+.admin .btn {
+  border-radius: 0.625rem;
+}
+
+.admin .card-surface {
+  border: 1px solid rgb(29 42 36 / 0.1);
+  border-radius: 1rem;
+  background: #fff;
+}

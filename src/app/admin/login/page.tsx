@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -43,23 +43,15 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-forest-deep px-4 py-12 text-cream">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(242,178,74,0.14),transparent_55%)]" />
-
-      <div className="relative z-10 w-full max-w-md rounded-[2rem] border border-cream/15 bg-[#fffdf8] p-7 text-ink shadow-[0_40px_100px_-30px_rgba(0,0,0,0.75)] sm:p-10">
-        <div className="flex items-center gap-4">
-          <div className="relative h-14 w-14 overflow-hidden rounded-2xl ring-1 ring-forest/20">
-            <Image src="/brand/logo-badge.jpg" alt="Rocky Life Eco Resort" fill sizes="56px" className="object-cover" />
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <div className="card-surface w-full max-w-sm p-7 sm:p-8">
+        <div className="flex flex-col items-center text-center">
+          <div className="relative h-16 w-16 overflow-hidden rounded-xl">
+            <Image src="/brand/logo-badge.jpg" alt="Rocky Life Eco Resort" fill sizes="64px" className="object-cover" />
           </div>
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-moss">Management Portal</span>
-            <h1 className="font-serif text-3xl font-semibold text-forest-deep">Admin Sign In</h1>
-          </div>
+          <h1 className="mt-4">Staff sign in</h1>
+          <p className="mt-1 text-sm text-ink/60">Manage bookings, rates and website content.</p>
         </div>
-
-        <p className="mt-4 text-sm leading-relaxed text-ink/70">
-          Sign in with your environment credentials to manage calendar bookings, room rates, and resort features.
-        </p>
 
         {error && (
           <div role="alert" className="mt-5 rounded-xl border border-[#a33a2b]/30 bg-[#fdf1ef] px-4 py-3 text-sm font-medium text-[#8d2c1e]">
@@ -77,7 +69,7 @@ export default function AdminLoginPage() {
               autoComplete="username"
               required
               className="field"
-              placeholder="Enter admin username"
+              placeholder="Username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
@@ -94,7 +86,7 @@ export default function AdminLoginPage() {
                 autoComplete="current-password"
                 required
                 className="field pr-12"
-                placeholder="Enter admin password"
+                placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -111,21 +103,16 @@ export default function AdminLoginPage() {
 
           <button type="submit" disabled={loading} className="btn btn-primary mt-2 w-full disabled:opacity-60">
             <Lock className="h-4 w-4" aria-hidden="true" />
-            {loading ? 'Signing in…' : 'Sign in to Dashboard'}
+            {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
 
-        <div className="mt-6 flex items-center justify-between border-t border-forest/10 pt-5 text-xs text-ink/60">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-forest" aria-hidden="true" />
-            Protected by HTTP-only session
-          </span>
-          <Link href="/" className="inline-flex items-center gap-1 font-semibold text-forest hover:underline">
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back to site
-          </Link>
-        </div>
       </div>
+
+      <Link href="/" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ink/60 hover:text-forest">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Back to website
+      </Link>
     </div>
   );
 }

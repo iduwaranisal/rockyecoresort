@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Info, Lock } from 'lucide-react';
 import { addDaysIso, countNights, formatReadableDate, isValidIsoDate, todayIso } from '@/lib/dates';
 import type { BookingDoc, PublicBookingSlot, RoomDoc } from '@/lib/types';
+import { formatMoney } from '@/lib/money';
 
 export type CalendarSlot = PublicBookingSlot | BookingDoc;
 
@@ -354,7 +355,7 @@ export default function BookingCalendar({
                 {unavailable && <span className="text-[10px] opacity-80">(Unavailable)</span>}
                 {!unavailable && room.pricePerNight > 0 && (
                   <span className={`text-[0.72rem] ${active ? 'text-lantern' : 'text-moss'}`}>
-                    · {room.currency} {room.pricePerNight.toLocaleString()}
+                    · {formatMoney(room.weekdayRate || room.pricePerNight, room.currency)}
                   </span>
                 )}
               </button>
@@ -469,7 +470,7 @@ export default function BookingCalendar({
                         {room.temporarilyUnavailable
                           ? 'Temp. unavailable'
                           : room.pricePerNight > 0
-                            ? `${room.currency} ${room.pricePerNight.toLocaleString()}/nt`
+                            ? `${formatMoney(room.weekdayRate || room.pricePerNight, room.currency)}/nt`
                             : 'Request rates'}
                       </div>
                     </td>

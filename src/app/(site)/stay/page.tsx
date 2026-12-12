@@ -39,7 +39,7 @@ export default async function StayPage() {
             <SectionHeading
               eyebrow="Choose your stay"
               title="Nature, architecture, and quiet comfort."
-              intro="Browse photos, room features, and guest capacities below. Check live calendar availability or book directly via WhatsApp."
+              intro="Browse photos, features and nightly rates below. Rates are indicative and confirmed by our team when you book."
             />
             <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-forest/15 bg-mist/70 px-5 py-3.5 text-sm text-forest-deep">
               <Clock className="h-4 w-4 text-forest" aria-hidden="true" />
@@ -49,7 +49,7 @@ export default async function StayPage() {
             </div>
           </div>
 
-          <div className="mt-14 grid gap-7 md:grid-cols-2">
+          <div className="mt-14 grid grid-cols-1 gap-7 md:grid-cols-2">
             {rooms.map((room, i) => (
               <Reveal key={room.id} delay={(i % 2) * 0.08}>
                 <RoomCard room={room} detailed />
@@ -72,8 +72,8 @@ export default async function StayPage() {
                 },
                 {
                   icon: CalendarDays,
-                  title: 'Live non-overlapping calendar',
-                  text: 'Our reservation calendar is synced directly with the estate desk so reserved dates are held immediately with zero double-booking.',
+                  title: 'Live availability calendar',
+                  text: 'See which dates are open and send your request in a minute. The dates are held while our team confirms.',
                 },
                 {
                   icon: MessageCircle,

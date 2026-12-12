@@ -20,6 +20,7 @@ import {
 import type { Room } from '@/data/rooms';
 import type { PhotoAsset, RoomDoc } from '@/lib/types';
 import SmartImage from './SmartImage';
+import { formatMoney } from '@/lib/money';
 
 interface RoomCardProps {
   room: Room | RoomDoc;
@@ -200,22 +201,24 @@ export default function RoomCard({ room, detailed = false }: RoomCardProps) {
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-forest/10 pt-5">
           <div>
-            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-ink/55">Rates</p>
             {hasPublishedRates ? (
               <>
-                <p className="font-serif text-2xl font-semibold leading-tight text-forest">
-                  {currency} {displayBaseRate.toLocaleString()}
-                  <span className="text-sm font-normal text-ink/60"> / night</span>
+                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-ink/55">From</p>
+                <p className="font-sans text-3xl font-bold leading-tight tracking-tight text-forest">
+                  {formatMoney(displayBaseRate, currency)}
+                  <span className="text-sm font-medium text-ink/55"> / night</span>
                 </p>
-                <p className="text-xs text-ink/65">
-                  {weekdayRate > 0 && weekendRate > 0
-                    ? `Weekday ${currency} ${weekdayRate.toLocaleString()} · Weekend ${currency} ${weekendRate.toLocaleString()}`
-                    : 'Live calendar availability'}
-                  {extraGuestRate > 0 ? ` · +${currency} ${extraGuestRate.toLocaleString()} extra guest` : ''}
+                <p className="text-xs text-ink/60">
+                  {weekendRate > 0 && weekendRate !== displayBaseRate
+                    ? `Fri and Sat ${formatMoney(weekendRate, currency)} · `
+                    : ''}
+                  {extraGuestRate > 0 ? `extra guest ${formatMoney(extraGuestRate, currency)} · ` : ''}
+                  indicative rate
                 </p>
               </>
             ) : (
               <>
+                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.2em] text-ink/55">Rates</p>
                 <p className="font-serif text-2xl font-semibold leading-tight text-forest">Request Rates</p>
                 <p className="text-xs text-ink/55">Confirmed upon date selection</p>
               </>

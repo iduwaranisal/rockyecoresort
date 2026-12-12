@@ -3,15 +3,17 @@ import { cookies } from 'next/headers';
 export const ADMIN_COOKIE_NAME = 'rocky_admin_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
+/** No built-in fallbacks: without these environment variables nobody can sign in. */
 function getSecret(): string {
-  return process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || 'fallback-dev-secret-change-me';
+  const secret = process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD;
+  if (!secret) throw new Error('SESSION_SECRET environment variable is not set.');
+  return secret;
 }
 
-export function getAdminCredentials(): { username: string; password: string } {
-  return {
-    username: process.env.ADMIN_USERNAME || 'rockyadmin',
-    password: process.env.ADMIN_PASSWORD || 'RockyEco@2026!',
-  };
+function getAdminCredentials(): { username: string; password: string } | null {
+  const username = process.env.ADMIN_USERNAME;
+  const password = process.env.ADMIN_PASSWORD;
+  return username && password ? { username, password } : null;
 }
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -90,5 +92,6 @@ export async function getAdminSession(): Promise<AdminSessionPayload | null> {
 
 export function verifyCredentials(username: string, password: string): boolean {
   const expected = getAdminCredentials();
+  if (!expected) return false;
   return timingSafeEqualStr(username.trim(), expected.username) && timingSafeEqualStr(password, expected.password);
 }

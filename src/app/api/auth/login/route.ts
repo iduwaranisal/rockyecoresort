@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { ADMIN_COOKIE_NAME, createAdminSessionToken, verifyCredentials } from '@/lib/auth';
+import { isRateLimited } from '@/lib/rate-limit';
 
 export async function POST(request: Request) {
+  if (isRateLimited(request, 'login', 8, 10 * 60_000)) {
+    return NextResponse.json({ error: 'Too many attempts. Please wait ten minutes and try again.' }, { status: 429 });
+  }
+
   try {
     const body = (await request.json()) as { username?: string; password?: string };
     const username = typeof body.username === 'string' ? body.username : '';

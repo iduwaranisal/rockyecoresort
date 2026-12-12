@@ -84,6 +84,10 @@ export default function AdminDashboard({
         fetch('/api/admin/gallery', { cache: 'no-store' }),
         fetch('/api/admin/site-config', { cache: 'no-store' }),
       ]);
+      if (ovRes.status === 401) {
+        router.push('/admin/login');
+        return;
+      }
       if (ovRes.ok) {
         const d = await ovRes.json();
         setStats(d.stats);
@@ -99,7 +103,7 @@ export default function AdminDashboard({
     } finally {
       setRefreshing(false);
     }
-  }, [showToast]);
+  }, [router, showToast]);
 
   async function handleQuickStatus(id: string, status: 'confirmed' | 'cancelled') {
     try {
@@ -130,55 +134,50 @@ export default function AdminDashboard({
 
   const navItems: { id: AdminTab; label: string; icon: typeof LayoutDashboard; badge?: number }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'calendar', label: 'Calendar & Bookings', icon: CalendarDays, badge: pendingCount || undefined },
-    { id: 'rooms', label: 'Rooms & Rates', icon: BedDouble },
-    { id: 'experiences', label: 'Experiences & Facilities', icon: Compass },
-    { id: 'content', label: 'Hero, Gallery & FAQs', icon: LayoutTemplate },
-    { id: 'settings', label: 'Resort Settings', icon: Settings },
+    { id: 'calendar', label: 'Bookings', icon: CalendarDays, badge: pendingCount || undefined },
+    { id: 'rooms', label: 'Stays and rates', icon: BedDouble },
+    { id: 'experiences', label: 'Experiences', icon: Compass },
+    { id: 'content', label: 'Website content', icon: LayoutTemplate },
+    { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   const activeTitle = navItems.find((n) => n.id === tab)?.label ?? 'Overview';
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-forest-deep p-5 text-cream">
+    <div className="flex h-full flex-col justify-between border-r border-ink/10 bg-white p-4">
       <div>
-        <div className="flex items-center gap-3 border-b border-cream/15 pb-5">
-          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl ring-1 ring-cream/25">
-            <Image src="/brand/logo-badge.jpg" alt="" fill sizes="44px" className="object-cover" />
+        <div className="flex items-center gap-3 px-2 pb-5">
+          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+            <Image src="/brand/logo-badge.jpg" alt="" fill sizes="40px" className="object-cover" />
           </div>
           <div className="min-w-0">
-            <p className="truncate font-serif text-lg font-semibold leading-tight text-cream">{siteConfig.shortName}</p>
-            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-lantern">Admin Console</p>
+            <p className="truncate text-sm font-bold text-ink">{siteConfig.shortName}</p>
+            <p className="text-xs text-ink/55">Admin</p>
           </div>
         </div>
 
-        <nav aria-label="Admin navigation" className="mt-6 grid gap-1.5">
+        <nav aria-label="Admin navigation" className="grid gap-1">
           {navItems.map((item) => {
             const active = tab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
+                aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   setTab(item.id);
                   setMobileNavOpen(false);
                 }}
-                className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition-colors ${
-                  active ? 'bg-lantern text-forest-deep shadow-sm' : 'text-cream/80 hover:bg-cream/10 hover:text-white'
+                className={`flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 text-left text-sm font-semibold transition-colors ${
+                  active ? 'bg-forest/10 text-forest' : 'text-ink/70 hover:bg-ink/5 hover:text-ink'
                 }`}
               >
                 <span className="flex items-center gap-3">
                   <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{item.label}</span>
+                  {item.label}
                 </span>
                 {item.badge && (
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                      active ? 'bg-forest-deep text-lantern' : 'bg-lantern text-forest-deep'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
+                  <span className="rounded-full bg-lantern px-2 py-0.5 text-xs font-bold text-ink">{item.badge}</span>
                 )}
               </button>
             );
@@ -186,28 +185,24 @@ export default function AdminDashboard({
         </nav>
       </div>
 
-      <div className="border-t border-cream/15 pt-4 text-xs">
-        <p className="text-cream/60">
-          Signed in as <strong className="text-cream">{username}</strong>
-        </p>
-        <div className="mt-3 grid gap-2">
-          <Link
-            href="/"
-            target="_blank"
-            className="flex items-center justify-center gap-2 rounded-xl border border-cream/20 py-2 font-semibold text-cream/90 hover:bg-cream/10"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            View Live Site
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center justify-center gap-2 rounded-xl bg-cream/10 py-2 font-semibold text-cream hover:bg-[#a33a2b] hover:text-white"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign Out
-          </button>
-        </div>
+      <div className="grid gap-1 border-t border-ink/10 pt-3">
+        <p className="truncate px-3 pb-1 text-xs text-ink/55">Signed in as {username}</p>
+        <Link
+          href="/"
+          target="_blank"
+          className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-ink/70 hover:bg-ink/5"
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          View website
+        </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-ink/70 hover:bg-[#fdf1ef] hover:text-[#a33a2b]"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          Sign out
+        </button>
       </div>
     </div>
   );
@@ -215,7 +210,7 @@ export default function AdminDashboard({
   return (
     <div className="flex min-h-screen">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">{sidebarContent}</aside>
+      <aside className="hidden w-60 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">{sidebarContent}</aside>
 
       {/* Mobile Sidebar */}
       {mobileNavOpen && (
@@ -224,7 +219,7 @@ export default function AdminDashboard({
           <button
             type="button"
             aria-label="Close navigation"
-            className="flex-1 bg-black/50"
+            className="flex-1 bg-black/40"
             onClick={() => setMobileNavOpen(false)}
           />
         </div>
@@ -232,46 +227,42 @@ export default function AdminDashboard({
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-forest/12 bg-[#fffdf8]/95 px-4 backdrop-blur-md sm:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-ink/10 bg-white/95 px-4 backdrop-blur-md sm:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open menu"
-              className="grid h-10 w-10 place-items-center rounded-xl border border-forest/20 text-forest-deep lg:hidden"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-ink/15 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <h1 className="font-serif text-2xl font-semibold leading-none text-forest-deep sm:text-3xl">
-                {activeTitle}
-              </h1>
-            </div>
+            <h1 className="truncate">{activeTitle}</h1>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={refreshAll}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-full border border-forest/20 bg-paper px-3 py-1.5 text-xs font-semibold text-forest-deep hover:bg-mist disabled:opacity-50"
+              aria-label="Refresh data"
+              className="grid h-10 w-10 place-items-center rounded-lg border border-ink/15 text-ink/70 hover:bg-ink/5 disabled:opacity-50"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
             <button
               type="button"
               onClick={() => setTab('calendar')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-forest px-3.5 py-1.5 text-xs font-semibold text-cream hover:bg-forest-deep"
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-3.5 text-sm font-semibold text-cream hover:bg-forest-deep"
             >
-              <CalendarPlus className="h-3.5 w-3.5" />
-              <span>Manual Booking</span>
+              <CalendarPlus className="h-4 w-4" />
+              <span className="hidden sm:inline">New booking</span>
             </button>
           </div>
         </header>
 
         {toast && (
-          <div className="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-2xl border border-forest/15 bg-forest-deep px-4 py-3 text-sm font-medium text-cream shadow-xl">
+          <div role="status" className="fixed bottom-5 right-5 z-[60] flex items-center gap-3 rounded-2xl border border-forest/15 bg-forest-deep px-4 py-3 text-sm font-medium text-cream shadow-xl">
             <span className={toast.type === 'err' ? 'text-[#fca5a5]' : 'text-lantern'}>{toast.msg}</span>
             <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="text-cream/60 hover:text-white">
               <X className="h-4 w-4" />

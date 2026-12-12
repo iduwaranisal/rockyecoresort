@@ -10,13 +10,17 @@ export function isValidIsoDate(value: string): boolean {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
+/** Today's date at the resort (Sri Lanka), so a server running on UTC agrees with guests on the ground. */
 export function todayIso(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Colombo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
 }
+
+export const MAX_STAY_NIGHTS = 180;
 
 export function addDaysIso(iso: string, days: number): string {
   if (!isValidIsoDate(iso)) return iso;
@@ -37,24 +41,13 @@ export function isWeekendNight(iso: string): boolean {
 }
 
 /**
- * Returns every night [checkIn, checkOut) as YYYY-MM-DD strings.
+ * Returns every night [checkIn, checkOut) as YYYY-MM-DD strings, or an empty list when the range
+ * is invalid or longer than MAX_STAY_NIGHTS.
  */
 export function listNights(checkIn: string, checkOut: string): string[] {
-  if (!isValidIsoDate(checkIn) || !isValidIsoDate(checkOut) || checkOut <= checkIn) {
-    return [];
-  }
-  const nights: string[] = [];
-  let cursor = checkIn;
-  let guard = 0;
-  while (cursor < checkOut && guard < 180) {
-    nights.push(cursor);
-    cursor = addDaysIso(cursor, 1);
-    guard += 1;
-  }
-  if (cursor !== checkOut) {
-    throw new Error('Booking stay cannot exceed 180 nights.');
-  }
-  return nights;
+  const count = countNights(checkIn, checkOut);
+  if (count <= 0 || count > MAX_STAY_NIGHTS) return [];
+  return Array.from({ length: count }, (_, i) => addDaysIso(checkIn, i));
 }
 
 export function countNights(checkIn: string, checkOut: string): number {
@@ -66,34 +59,35 @@ export function countNights(checkIn: string, checkOut: string): number {
   return Math.round((t2 - t1) / 86_400_000);
 }
 
+type PricedRoom = Pick<
+  RoomDoc,
+  'id' | 'order' | 'pricePerNight' | 'weekdayRate' | 'weekendRate' | 'extraGuestRate' | 'baseGuests' | 'maxGuests'
+>;
+
 /**
- * Calculates total stay estimate using weekday/weekend rates + extra guest rate if configured.
- * Returns null if no nightly rates are published (> 0).
+ * Estimated total for one or more stays booked together. Used by both the booking form and the server,
+ * so the two always agree. Extra-guest charges apply only above the guests included across all stays.
+ * Returns null when the dates are invalid or any selected stay has no published rate.
  */
-export function calculateStayPrice(
-  room: Pick<RoomDoc, 'pricePerNight' | 'weekdayRate' | 'weekendRate' | 'extraGuestRate' | 'baseGuests'>,
-  checkIn: string,
-  checkOut: string,
-  guests: number
-): number | null {
+export function calculateStayTotal(rooms: PricedRoom[], checkIn: string, checkOut: string, guests: number): number | null {
   const nights = listNights(checkIn, checkOut);
-  if (nights.length === 0) return null;
+  if (rooms.length === 0 || nights.length === 0) return null;
 
-  const base = room.pricePerNight || 0;
-  const wd = (room.weekdayRate ?? 0) > 0 ? room.weekdayRate! : base;
-  const we = (room.weekendRate ?? 0) > 0 ? room.weekendRate! : base;
-
-  if (wd <= 0 && we <= 0) return null;
-
+  const ordered = [...rooms].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+  let extraGuests = Math.max(0, guests - ordered.reduce((sum, r) => sum + (r.baseGuests ?? 2), 0));
   let total = 0;
-  for (const n of nights) {
-    total += isWeekendNight(n) ? we || wd : wd || we;
-  }
 
-  const extraRate = room.extraGuestRate ?? 0;
-  const includedGuests = room.baseGuests ?? 2;
-  if (extraRate > 0 && guests > includedGuests) {
-    total += (guests - includedGuests) * extraRate * nights.length;
+  for (const room of ordered) {
+    const base = room.pricePerNight || 0;
+    const weekday = (room.weekdayRate ?? 0) > 0 ? room.weekdayRate! : base;
+    const weekend = (room.weekendRate ?? 0) > 0 ? room.weekendRate! : base;
+    if (weekday <= 0 && weekend <= 0) return null;
+
+    for (const night of nights) total += isWeekendNight(night) ? weekend || weekday : weekday || weekend;
+
+    const taken = Math.min(extraGuests, Math.max(0, room.maxGuests - (room.baseGuests ?? 2)));
+    total += taken * (room.extraGuestRate ?? 0) * nights.length;
+    extraGuests -= taken;
   }
 
   return total;

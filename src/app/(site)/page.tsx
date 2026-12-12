@@ -126,7 +126,7 @@ export default async function HomePage() {
               </Link>
             </Reveal>
           </div>
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
+          <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
             {rooms.map((room, i) => (
               <Reveal key={room.id} delay={i * 0.1}>
                 <RoomCard room={room} />

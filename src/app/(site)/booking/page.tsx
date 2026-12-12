@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Book Your Stay',
   description:
-    'Check live villa and cabana availability, select single or multiple properties or the entire resort, and reserve your dates without overlap.',
+    'Check live availability and nightly rates in US dollars, choose one or more stays or the whole resort, and request your dates.',
   alternates: { canonical: '/booking' },
 };
 
@@ -33,19 +33,19 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
       <PageHero
         eyebrow="Reservations"
         title="Book your stay."
-        intro="Choose one villa, combine multiple properties, or reserve the entire estate on our live non-overlapping calendar."
+        intro="Choose one stay, combine several, or reserve the entire estate on our live availability calendar."
         photo={photos.villaPoolDay}
         focal="50% 60%"
       />
 
       <section className="py-16 sm:py-24" id="reserve">
-        <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-8">
+        <div className="container-page grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="min-w-0 lg:col-span-8">
             <div className="rounded-3xl border border-forest/15 bg-[#fffdf8] p-5 shadow-[0_30px_70px_-50px_rgba(18,52,42,0.6)] sm:p-8">
               <div className="mb-6">
                 <h2 className="font-serif text-4xl font-medium text-forest-deep">Availability &amp; Booking</h2>
                 <p className="mt-1.5 text-sm text-ink/65">
-                  Dates are synced live with our resort desk and sent directly to WhatsApp upon submission.
+                  Pick your stays and dates. Your request is saved and sent to our team on WhatsApp. Rates are indicative until we confirm.
                 </p>
               </div>
               <CustomerBookingPanel

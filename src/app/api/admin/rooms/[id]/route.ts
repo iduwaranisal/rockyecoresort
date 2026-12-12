@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
 import { requireAdmin } from '@/lib/api-auth';
+import { todayIso } from '@/lib/dates';
 import { getDb } from '@/lib/mongodb';
 import type { RoomDoc } from '@/lib/types';
 
@@ -89,8 +90,9 @@ export async function DELETE(_request: NextRequest, context: { params: Promise<{
     const { id } = await context.params;
     const db = await getDb();
     const activeBooking = await db.collection('bookings').findOne({
-      roomId: id,
+      $or: [{ roomId: id }, { roomIds: id }],
       status: { $in: ['pending', 'confirmed', 'blocked'] },
+      checkOut: { $gte: todayIso() },
     });
     if (activeBooking) {
       return NextResponse.json(

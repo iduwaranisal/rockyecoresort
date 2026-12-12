@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { CalendarPlus, Check, Lock, Search, Trash2, X } from 'lucide-react';
 import { countNights, formatReadableDate, isValidIsoDate } from '@/lib/dates';
+import { formatMoney } from '@/lib/money';
 import type { BookingDoc, BookingSource, BookingStatus, RoomDoc } from '@/lib/types';
 import BookingCalendar from '../BookingCalendar';
 
@@ -251,7 +252,7 @@ export default function BookingsPanel({
         >
           <div className="flex items-center gap-2 border-b border-forest/10 pb-3">
             <CalendarPlus className="h-5 w-5 text-forest" />
-            <h2 className="font-serif text-2xl font-semibold text-forest-deep">Manual Booking / Block</h2>
+            <h2 className="font-serif text-2xl font-semibold text-forest-deep">New booking or block</h2>
           </div>
 
           <div className="mt-4 grid gap-3.5">
@@ -547,7 +548,7 @@ export default function BookingsPanel({
                       </span>
                       <span className="text-ink/60">
                         {b.nights} nt {b.guests > 0 ? `· ${b.guests} guests` : ''}
-                        {b.totalPrice ? ` · ${b.currency} ${b.totalPrice.toLocaleString()}` : ''}
+                        {b.totalPrice ? ` · ${formatMoney(b.totalPrice, b.currency)}` : ''}
                       </span>
                     </td>
                     <td className="py-3 pr-4 text-xs capitalize text-ink/70">{b.source.replace('_', '.')}</td>

@@ -129,7 +129,7 @@ export default function Header({ siteConfig }: { siteConfig?: Partial<SiteConfig
           >
             <nav aria-label="Mobile" className="container-page flex h-full flex-col justify-between pb-10 pt-6">
               <ul className="flex flex-col">
-                {[{ label: 'Home', href: '/' }, ...site.nav, { label: 'Book Stay', href: '/booking' }].map((item, i) => (
+                {[{ label: 'Home', href: '/' }, ...site.nav].map((item, i) => (
                   <motion.li
                     key={item.href}
                     initial={{ opacity: 0, y: 12 }}
