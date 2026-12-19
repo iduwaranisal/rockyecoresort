@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef, useState, type KeyboardEvent } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
 import {
@@ -250,13 +249,9 @@ export default function FacilityShowcase({ facilities }: { facilities?: Facility
                       />
                     ) : (
                       <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_50%_40%,#2a5a45,#122b22_70%)]">
-                        <Image
-                          src="/brand/logo-badge.jpg"
-                          alt=""
-                          width={200}
-                          height={200}
-                          className="h-32 w-32 rounded-[1.75rem] opacity-90 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.8)] ring-1 ring-cream/25 sm:h-40 sm:w-40"
-                        />
+                        <span className="grid h-28 w-28 place-items-center rounded-full border border-cream/20 bg-forest-deep/60 text-lantern shadow-xl sm:h-32 sm:w-32">
+                          <ActiveIcon className="h-12 w-12 sm:h-14 sm:w-14" strokeWidth={1.3} aria-hidden="true" />
+                        </span>
                       </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-emerald-night/85 via-emerald-night/10 to-emerald-night/30" />

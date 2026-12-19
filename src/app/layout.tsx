@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Plus_Jakarta_Sans, Playfair_Display } from 'next/font/google';
+import { Cormorant_Garamond, Outfit, Plus_Jakarta_Sans } from 'next/font/google';
 import { site } from '@/config/site';
 import './globals.css';
 
@@ -11,10 +11,10 @@ const cormorant = Cormorant_Garamond({
   display: 'swap',
 });
 
-const playfair = Playfair_Display({
+const outfit = Outfit({
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
-  variable: '--font-playfair',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-outfit',
   display: 'swap',
 });
 
@@ -69,7 +69,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jakarta.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${cormorant.variable} ${jakarta.variable} ${outfit.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
@@ -46,8 +45,8 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
       <div className="card-surface w-full max-w-sm p-7 sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <div className="relative h-16 w-16 overflow-hidden rounded-xl">
-            <Image src="/brand/logo-badge.jpg" alt="Rocky Life Eco Resort" fill sizes="64px" className="object-cover" />
+          <div className="grid h-14 w-14 place-items-center rounded-xl bg-forest/10 text-forest">
+            <Lock className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="mt-4">Staff sign in</h1>
           <p className="mt-1 text-sm text-ink/60">Manage bookings, rates and website content.</p>

@@ -288,40 +288,49 @@ export async function getPublicAvailability(params: {
   from?: string;
   to?: string;
 }): Promise<PublicBookingSlot[]> {
-  const db = await getDb();
-  const query: Record<string, unknown> = {
-    status: { $in: BLOCKING_STATUSES },
-  };
-  if (params.roomId && params.roomId !== 'all') {
-    query.$or = [{ roomId: params.roomId }, { roomIds: params.roomId }];
-  }
-  if (params.from && isValidIsoDate(params.from)) {
-    query.checkOut = { $gt: params.from };
-  }
-  if (params.to && isValidIsoDate(params.to)) {
-    query.checkIn = { $lt: params.to };
-  }
-
-  const rows = await db
-    .collection('bookings')
-    .find(query, { projection: { roomId: 1, roomIds: 1, checkIn: 1, checkOut: 1 } })
-    .sort({ checkIn: 1 })
-    .toArray();
-
-  const expanded: PublicBookingSlot[] = [];
-  for (const r of rows) {
-    const ids = Array.isArray(r.roomIds) && r.roomIds.length > 0 ? r.roomIds.map(String) : [String(r.roomId)];
-    for (const rid of ids) {
-      if (params.roomId && params.roomId !== 'all' && rid !== params.roomId) continue;
-      expanded.push({
-        roomId: rid,
-        checkIn: String(r.checkIn),
-        checkOut: String(r.checkOut),
-        status: 'booked',
-      });
+  const fetchOnce = async () => {
+    const db = await getDb();
+    const query: Record<string, unknown> = {
+      status: { $in: BLOCKING_STATUSES },
+    };
+    if (params.roomId && params.roomId !== 'all') {
+      query.$or = [{ roomId: params.roomId }, { roomIds: params.roomId }];
     }
+    if (params.from && isValidIsoDate(params.from)) {
+      query.checkOut = { $gt: params.from };
+    }
+    if (params.to && isValidIsoDate(params.to)) {
+      query.checkIn = { $lt: params.to };
+    }
+
+    const rows = await db
+      .collection('bookings')
+      .find(query, { projection: { roomId: 1, roomIds: 1, checkIn: 1, checkOut: 1 } })
+      .sort({ checkIn: 1 })
+      .toArray();
+
+    const expanded: PublicBookingSlot[] = [];
+    for (const r of rows) {
+      const ids = Array.isArray(r.roomIds) && r.roomIds.length > 0 ? r.roomIds.map(String) : [String(r.roomId)];
+      for (const rid of ids) {
+        if (params.roomId && params.roomId !== 'all' && rid !== params.roomId) continue;
+        expanded.push({
+          roomId: rid,
+          checkIn: String(r.checkIn),
+          checkOut: String(r.checkOut),
+          status: 'booked',
+        });
+      }
+    }
+    return expanded;
+  };
+
+  try {
+    return await fetchOnce();
+  } catch {
+    await new Promise((r) => setTimeout(r, 350));
+    return fetchOnce();
   }
-  return expanded;
 }
 
 export async function listAdminBookings(params: {

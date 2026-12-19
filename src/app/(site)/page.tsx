@@ -279,22 +279,13 @@ export default async function HomePage() {
       <section className="relative bg-forest text-cream">
         <WaveDivider edge="top" tone="text-paper" />
         <WaveDivider edge="bottom" tone="text-paper" variant="b" />
-        <div className="container-page grid items-center gap-10 py-28 md:grid-cols-12 md:py-32">
-          <Reveal className="md:col-span-3">
-            <Image
-              src="/brand/logo-badge.jpg"
-              alt=""
-              width={200}
-              height={200}
-              className="mx-auto h-40 w-40 rounded-2xl shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] ring-1 ring-cream/25 md:h-48 md:w-48"
-            />
-          </Reveal>
-          <Reveal className="md:col-span-9" delay={0.1}>
+        <div className="container-page py-28 text-center md:py-32">
+          <Reveal delay={0.08} className="mx-auto max-w-3xl">
             <span className="eyebrow eyebrow-light">Tea heritage</span>
-            <h2 className="mt-4 max-w-2xl text-balance font-serif text-4xl font-medium leading-[1.08] sm:text-5xl">
+            <h2 className="mt-4 text-balance font-serif text-4xl font-medium leading-[1.08] sm:text-5xl">
               {siteConfig.teaTitle}
             </h2>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-cream/80">{siteConfig.teaBody}</p>
+            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-cream/80">{siteConfig.teaBody}</p>
           </Reveal>
         </div>
       </section>

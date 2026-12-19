@@ -22,7 +22,7 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
 
   const [rooms, slots, siteConfig] = await Promise.all([
     getRooms(),
-    getPublicAvailability({}),
+    getPublicAvailability({}).catch(() => []),
     getSiteConfig(),
   ]);
 

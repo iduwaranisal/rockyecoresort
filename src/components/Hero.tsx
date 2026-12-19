@@ -11,6 +11,7 @@ import CountUp from './CountUp';
 import WaveDivider from './WaveDivider';
 
 const INTERVAL = 7000;
+const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
 
 function SlideImage({ slide, index, active }: { slide: HeroSlideConfig; index: number; active: boolean }) {
   const isDynamicDesktop = slide.desktop.src.startsWith('/api/') || slide.desktop.src.startsWith('http');
@@ -33,9 +34,9 @@ function SlideImage({ slide, index, active }: { slide: HeroSlideConfig; index: n
   return (
     <div
       aria-hidden={!active}
-      className={`absolute inset-0 transition-opacity duration-[1600ms] ease-in-out ${active ? 'opacity-100' : 'opacity-0'}`}
+      className={`absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${active ? 'opacity-100' : 'opacity-0'}`}
     >
-      <div className={`absolute inset-0 ${active ? 'kenburns' : ''}`}>
+      <div className={`absolute inset-0 will-change-transform ${active ? 'kenburns' : ''}`}>
         <picture>
           {mobile && <source media="(max-width: 767px)" srcSet={mobile.props.srcSet} sizes="100vw" />}
           {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
@@ -77,7 +78,12 @@ export default function Hero({
   const reduce = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [hovering, setHovering] = useState(false);
+  const hasMounted = useRef(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    hasMounted.current = true;
+  }, []);
 
   const running = !hovering && !reduce && activeSlides.length > 1;
 
@@ -90,6 +96,7 @@ export default function Hero({
   }, [running, index, activeSlides.length]);
 
   const slide = activeSlides[index % activeSlides.length];
+  const animateInitial = hasMounted.current && !reduce;
 
   return (
     <section
@@ -111,59 +118,42 @@ export default function Hero({
 
       <div className="container-page w-full pb-24 pt-28 sm:pb-32 sm:pt-36 lg:pb-36">
         <div className="mx-auto max-w-4xl text-center sm:mx-0 sm:text-left" aria-live="off">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={index}
-              initial={reduce ? false : 'hidden'}
-              animate="show"
-              exit={reduce ? undefined : 'leave'}
-              variants={{
-                hidden: {},
-                show: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } },
-                leave: { transition: { staggerChildren: 0.04, staggerDirection: -1 } },
-              }}
+              initial={animateInitial ? { opacity: 0, y: 12 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.55, ease: SMOOTH_EASE }}
               role="group"
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${activeSlides.length}`}
+              className="will-change-transform"
             >
-              <motion.span
-                variants={{
-                  hidden: { opacity: 0, y: 18 },
-                  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
-                  leave: { opacity: 0, y: -10, transition: { duration: 0.35 } },
-                }}
-                className="eyebrow eyebrow-light text-shadow-hero max-sm:after:h-px max-sm:after:w-8 max-sm:after:bg-current max-sm:after:content-['']"
-              >
+              <span className="eyebrow eyebrow-light text-shadow-hero max-sm:after:h-px max-sm:after:w-8 max-sm:after:bg-current max-sm:after:content-['']">
                 {slide.eyebrow}
-              </motion.span>
-              <motion.h1
-                variants={{
-                  hidden: { opacity: 0, y: 34, filter: 'blur(6px)' },
-                  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1, ease: [0.22, 1, 0.36, 1] } },
-                  leave: { opacity: 0, y: -14, filter: 'blur(4px)', transition: { duration: 0.4 } },
-                }}
-                className="text-shadow-hero mt-5 text-balance font-display text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.02em] text-white sm:text-6xl lg:text-[5.2rem]"
-              >
+              </span>
+              <h1 className="text-shadow-hero mt-4 text-balance font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.025em] text-white sm:text-6xl lg:text-[4.85rem]">
                 {slide.headline}
-              </motion.h1>
+              </h1>
             </motion.div>
           </AnimatePresence>
 
-          <dl className="mx-auto mt-8 grid w-full max-w-full grid-cols-4 items-stretch divide-x divide-white/35 sm:mx-0 sm:mt-6 sm:inline-flex sm:w-auto">
+          <dl className="mx-auto mt-8 grid w-full max-w-full grid-cols-4 items-stretch divide-x divide-white/35 sm:mx-0 sm:mt-7 sm:inline-flex sm:w-auto">
             {activeStats.map((st, i) => (
               <div key={st.label} className="flex flex-col-reverse items-center justify-end px-1.5 text-center sm:px-7 sm:first:pl-0">
                 <dt className="text-shadow-hero mt-1.5 text-[0.5rem] font-semibold uppercase leading-tight tracking-[0.1em] text-cream sm:mt-1 sm:text-[0.64rem] sm:whitespace-nowrap sm:tracking-[0.16em]">
                   {st.label}
                 </dt>
-                <dd className="text-shadow-hero font-display text-xl font-bold leading-none text-white sm:text-[1.9rem]">
-                  <CountUp to={st.value} decimals={st.decimals} delay={0.4 + i * 0.15} />
+                <dd className="text-shadow-hero font-display text-xl font-semibold leading-none text-white sm:text-[1.9rem]">
+                  <CountUp to={st.value} decimals={st.decimals} delay={0.2 + i * 0.1} />
                   {st.suffix && <span className="text-xs text-lantern sm:text-base">{st.suffix}</span>}
                 </dd>
               </div>
             ))}
           </dl>
 
-          <div className="mx-auto mt-8 flex w-full max-w-xs flex-col gap-3 sm:mx-0 sm:mt-6 sm:max-w-none sm:flex-row">
+          <div className="mx-auto mt-8 flex w-full max-w-xs flex-col gap-3 sm:mx-0 sm:mt-7 sm:max-w-none sm:flex-row">
             <Link href="/booking" className="btn btn-light">
               <CalendarDays className="h-4 w-4" aria-hidden="true" />
               Book Your Stay

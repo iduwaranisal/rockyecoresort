@@ -1,5 +1,7 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import FloatingWhatsApp from '@/components/FloatingWhatsApp';
+import SitePreloader from '@/components/SitePreloader';
 import { site } from '@/config/site';
 import { getSiteConfig } from '@/lib/resort-data';
 
@@ -47,9 +49,14 @@ export default async function SiteLayout({ children }: Readonly<{ children: Reac
       >
         Skip to content
       </a>
+      <SitePreloader
+        shortName={siteConfig?.shortName ?? site.shortName}
+        descriptor={siteConfig?.descriptor ?? site.descriptor}
+      />
       <Header siteConfig={siteConfig ?? undefined} />
       <main id="main">{children}</main>
       <Footer siteConfig={siteConfig ?? undefined} />
+      <FloatingWhatsApp siteConfig={siteConfig ?? undefined} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

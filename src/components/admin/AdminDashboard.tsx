@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
@@ -147,8 +146,8 @@ export default function AdminDashboard({
     <div className="flex h-full flex-col justify-between border-r border-ink/10 bg-white p-4">
       <div>
         <div className="flex items-center gap-3 px-2 pb-5">
-          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
-            <Image src="/brand/logo-badge.jpg" alt="" fill sizes="40px" className="object-cover" />
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-forest text-xs font-bold tracking-wider text-cream">
+            RL
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-ink">{siteConfig.shortName}</p>

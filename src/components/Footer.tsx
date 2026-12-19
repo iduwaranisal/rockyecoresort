@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { CalendarDays, Lock, Mail, MapPin, Phone } from 'lucide-react';
 import { site } from '@/config/site';
@@ -7,6 +6,8 @@ import Reveal from './Reveal';
 
 export default function Footer({ siteConfig }: { siteConfig?: Partial<SiteConfigDoc> }) {
   const name = siteConfig?.name ?? site.name;
+  const shortName = siteConfig?.shortName ?? site.shortName;
+  const descriptor = siteConfig?.descriptor ?? site.descriptor;
   const tagline = siteConfig?.tagline ?? site.tagline;
   const phone = siteConfig?.phone ?? site.phone;
   const phoneDigits = siteConfig?.phoneDigits ?? site.phoneDigits;
@@ -23,14 +24,10 @@ export default function Footer({ siteConfig }: { siteConfig?: Partial<SiteConfig
     <footer className="relative overflow-hidden bg-forest-deep text-cream">
       <div className="container-page grid gap-12 py-16 md:grid-cols-12 md:py-20">
         <Reveal className="md:col-span-5">
-          <Image
-            src="/brand/logo-full.jpg"
-            alt={name}
-            width={760}
-            height={760}
-            sizes="176px"
-            className="h-auto w-44 rounded-2xl shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)] ring-1 ring-cream/25"
-          />
+          <div className="flex flex-col leading-none">
+            <span className="font-serif text-3xl font-bold uppercase tracking-[0.14em] text-cream">{shortName}</span>
+            <span className="mt-2 text-[0.68rem] font-bold uppercase tracking-[0.42em] text-lantern">{descriptor}</span>
+          </div>
           <p className="mt-6 max-w-sm font-serif text-2xl leading-snug text-cream/90">{tagline}.</p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/65">
             A small eco-resort among granite boulders, caves and forest in the hills above Elpitiya.

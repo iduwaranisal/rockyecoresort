@@ -75,7 +75,7 @@ export default function OverviewPanel({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="card-surface p-5 lg:col-span-6">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-forest/12 bg-[#fffdf8] p-4 sm:p-5 lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-forest/10 pb-3">
             <h2 className="font-serif text-2xl font-semibold text-forest-deep">Pending Requests</h2>
             <button
@@ -93,17 +93,17 @@ export default function OverviewPanel({
           ) : (
             <ul className="mt-3 divide-y divide-forest/10">
               {pendingList.map((b) => (
-                <li key={b._id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-                  <button type="button" onClick={() => onInspectBooking(b)} className="min-w-0 flex-1 text-left hover:underline">
-                    <span className="block truncate font-semibold text-forest-deep">
+                <li key={b._id} className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <button type="button" onClick={() => onInspectBooking(b)} className="min-w-0 w-full flex-1 text-left hover:underline">
+                    <span className="block break-words font-semibold text-forest-deep">
                       {b.guestName} · <span className="text-forest">{b.roomName}</span>
                     </span>
-                    <span className="block text-xs text-ink/65">
+                    <span className="mt-0.5 block break-words text-xs text-ink/65">
                       {formatReadableDate(b.checkIn)} to {formatReadableDate(b.checkOut)} ({b.nights} nt · {b.guests} guests) ·{' '}
                       {b.bookingRef}
                     </span>
                   </button>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
                       onClick={() => b._id && onQuickStatus(b._id, 'confirmed')}
@@ -127,7 +127,7 @@ export default function OverviewPanel({
           )}
         </div>
 
-        <div className="card-surface p-5 lg:col-span-6">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-forest/12 bg-[#fffdf8] p-4 sm:p-5 lg:col-span-6">
           <div className="flex items-center justify-between border-b border-forest/10 pb-3">
             <h2 className="font-serif text-2xl font-semibold text-forest-deep">Upcoming Stays</h2>
             <button type="button" onClick={onOpenCalendar} className="text-xs font-semibold text-forest hover:underline">

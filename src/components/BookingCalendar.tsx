@@ -372,28 +372,32 @@ export default function BookingCalendar({
 
       {/* Month header */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={goPrevMonth}
-            aria-label="Previous month"
-            className="grid h-9 w-9 place-items-center rounded-full border border-forest/20 text-forest-deep transition-colors hover:bg-forest hover:text-cream"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <h3 className="min-w-[10.5rem] text-center font-serif text-2xl font-semibold text-forest-deep">{monthLabel}</h3>
-          <button
-            type="button"
-            onClick={goNextMonth}
-            aria-label="Next month"
-            className="grid h-9 w-9 place-items-center rounded-full border border-forest/20 text-forest-deep transition-colors hover:bg-forest hover:text-cream"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+        <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-start">
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={goPrevMonth}
+              aria-label="Previous month"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-forest/20 text-forest-deep transition-colors hover:bg-forest hover:text-cream"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <h3 className="min-w-0 text-center font-serif text-xl font-semibold text-forest-deep sm:min-w-[10rem] sm:text-2xl">
+              {monthLabel}
+            </h3>
+            <button
+              type="button"
+              onClick={goNextMonth}
+              aria-label="Next month"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-forest/20 text-forest-deep transition-colors hover:bg-forest hover:text-cream"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
           <button
             type="button"
             onClick={goToday}
-            className="ml-1 rounded-full border border-forest/20 px-3 py-1 text-xs font-semibold text-forest-deep hover:bg-mist"
+            className="rounded-full border border-forest/20 px-3 py-1 text-xs font-semibold text-forest-deep hover:bg-mist"
           >
             Today
           </button>
